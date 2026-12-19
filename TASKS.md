@@ -5,7 +5,7 @@ Repo: https://github.com/faizbenbenyapol/test-openbot-eiei (clone ในเค�
 พรีวิวในเครื่อง: http://127.0.0.1:8765/
 
 อัปเดตล่าสุด: 19 ธ.ค. 2026 11:55 น. (Tech Lead)
-สถานะรวม: ผู้ใช้ยืนยันให้ Tech Lead commit/push/merge ได้ทั้งหมดเมื่อ 19 ธ.ค. 2026 ประมาณ 11:55 น.; ตัวเว็บและฟีเจอร์หลักครบแล้ว กำลังตรวจรับจริงและรีวิวก่อนสรุปส่งมอบ
+สถานะรวม: ผู้ใช้ยืนยันให้ Tech Lead commit/push/merge ได้ทั้งหมดเมื่อ 19 ธ.ค. 2026 ประมาณ 11:55 น.; โค้ด baseline ขึ้น GitHub ที่ `main` แล้ว (commit `6810c56`) และตัวเว็บยังอยู่ระหว่างตรวจรับจริงกับรีวิวก่อนสรุปส่งมอบ
 
 ## แผนงานหลัก
 - [x] T1 อ่านโครงสร้าง Repo: Repo ว่าง เริ่มจาก static site ได้ ไม่ต้องติดตั้ง dependency (Tech Lead)
@@ -49,3 +49,4 @@ Repo: https://github.com/faizbenbenyapol/test-openbot-eiei (clone ในเค�
 - 19 ธ.ค. 2026 11:50 น. Tech Lead ส่งงาน T6 ให้ QA & Visual Tester, T7.1 ให้ Web Developer, T7.2 ให้ Code Reviewer และ T7.3 ให้ Daily Reporter ผ่าน OpenBot พร้อมแนบ `TASKS.md`
 - 19 ธ.ค. 2026 (หลัง 11:50 น.) Web Developer รายงานว่าติดกติกา AGENTS.md ห้าม commit จึงยังไม่แตะ git หรือไฟล์ใด; Tech Lead ปรับ T7.1 เป็นตรวจสุขภาพโค้ด/assets แบบอ่านอย่างเดียวและรอแก้ตาม findings โดยไม่ทำ branch/commit; ทุกฝ่ายยังทำงานอยู่
 - 19 ธ.ค. 2026 ประมาณ 11:55 น. ผู้ใช้ยืนยัน "Tech Lead push commit merge ได้หมดเลย" → Tech Lead ได้อำนาจ commit/push/merge เต็มรูปแบบ และจะดูแลขั้นตอน git เองตั้งแต่นี้ (Web Developer และฝ่ายอื่นยังแก้ไฟล์ได้ตาม findings แต่ไม่ต้องทำ git)
+- 19 ธ.ค. 2026 ประมาณ 11:56 น. Tech Lead commit baseline `6810c56` (22 ไฟล์) บน `feat/luxury-drone-landing`, push ขึ้น origin แล้ว merge เข้า `main` และ push `main` เรียบร้อย; GitHub มีโค้ดบน `main` แล้ว ยังไม่มี PR และยังไม่มีการแก้ไขหลังรีวิว
