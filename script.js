@@ -117,20 +117,58 @@
     return local.toISOString().slice(0, 10);
   }
 
-  /* ---------- ตะกร้าสินค้า ---------- */
+  /* ---------- ตะกร้าสินค้า (รองรับทั้งสินค้าปกติและรายการจัดสเปก 3D) ---------- */
 
-  /* อ่านตะกร้าที่บันทึกไว้ใน localStorage อย่างปลอดภัยและกรองข้อมูลเสียทิ้ง */
+  var WehaConfig = window.WehaConfig || null;
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  /* ตรวจว่า id เป็นรุ่นที่มีอยู่จริงใน PRODUCTS แบบ key ของตัวเอง ไม่รับ prototype key จาก storage */
+  function isKnownProductId(id) {
+    return typeof id === 'string' && Object.prototype.hasOwnProperty.call(PRODUCTS, id);
+  }
+
+  /* สร้างคีย์ประจำรายการในตะกร้า: สินค้าปกติใช้ std|id ส่วนจัดสเปกใช้ cfg|รุ่น|สี|วัสดุ|แพ็กเกจ */
+  function cartLineKey(line) {
+    if (line && line.config && WehaConfig) { return 'cfg|' + WehaConfig.configKey(line.id, line.config); }
+    return 'std|' + (line ? line.id : '');
+  }
+
+  /* ทำความสะอาดรายการจาก storage: รับทั้งรูปเดิม {id,qty} และรายการจัดสเปก {id,qty,config} แล้วคืน null ถ้าไม่ผ่าน allowlist */
+  function normalizeStoredLine(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { return null; }
+    if (!isKnownProductId(raw.id)) { return null; }
+    var qtyNumber = Number(raw.qty);
+    if (!Number.isFinite(qtyNumber) || qtyNumber < 1) { return null; }
+    var qty = Math.min(MAX_QTY, Math.floor(qtyNumber));
+    if (!Object.prototype.hasOwnProperty.call(raw, 'config') || raw.config === undefined) {
+      return { id: raw.id, qty: qty };
+    }
+    if (!WehaConfig || !raw.config || typeof raw.config !== 'object' || Array.isArray(raw.config)) { return null; }
+    return { id: raw.id, qty: qty, config: WehaConfig.normalizeConfig(raw.id, raw.config) };
+  }
+
+  /* อ่านตะกร้าที่บันทึกไว้ใน localStorage อย่างปลอดภัย กรองข้อมูลเสียทิ้ง และรวมรายการคีย์เดียวกันให้จำนวนไม่เกินเพดาน */
   function loadCart() {
     try {
       var raw = window.localStorage.getItem(CART_KEY);
       if (!raw) { return []; }
       var parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) { return []; }
-      return parsed.filter(function (line) {
-        return line && PRODUCTS[line.id] && Number.isFinite(Number(line.qty)) && Number(line.qty) >= 1;
-      }).map(function (line) {
-        return { id: line.id, qty: Math.min(MAX_QTY, Math.floor(Number(line.qty))) };
+      var merged = [];
+      var indexByKey = {};
+      parsed.forEach(function (rawLine) {
+        var line = normalizeStoredLine(rawLine);
+        if (!line) { return; }
+        var key = cartLineKey(line);
+        if (Object.prototype.hasOwnProperty.call(indexByKey, key)) {
+          var existing = merged[indexByKey[key]];
+          existing.qty = Math.min(MAX_QTY, existing.qty + line.qty);
+        } else {
+          indexByKey[key] = merged.length;
+          merged.push(line);
+        }
       });
+      return merged;
     } catch (error) {
       return [];
     }
@@ -142,27 +180,69 @@
   }
 
   var cart = loadCart();
+  /* เขียนตะกร้าที่ทำความสะอาดแล้วกลับลง storage เพื่อล้างรายการที่ไม่ผ่าน allowlist ทิ้งถาวร */
+  saveCart();
   var cartDrawer = $('#cart-drawer');
   var cartOpenBtn = $('#cart-open-btn');
   var cartBody = $('#cart-body');
   var cartFoot = $('#cart-foot');
 
-  /* นับจำนวนชิ้นสินค้ารวมทั้งตะกร้า */
+  /* สร้างไอคอน SVG จาก symbol ในหน้าเว็บด้วย DOM API สำหรับปุ่มที่สร้างใหม่ในตะกร้า */
+  function createCartIcon(name) {
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    var use = document.createElementNS(SVG_NS, 'use');
+    use.setAttribute('href', '#' + name);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  /* นับจำนวนชิ้นสินค้ารวมทั้งตะกร้า ทั้งสินค้าปกติและรายการจัดสเปก */
   function cartCount() {
     return cart.reduce(function (sum, line) { return sum + line.qty; }, 0);
   }
 
-  /* คำนวณราคารวมของสินค้าทุกชิ้นในตะกร้า */
+  /* คำนวณราคาต่อชิ้นจากแคตตาล็อกกลาง: สินค้าปกติใช้ราคา PRODUCTS ส่วนจัดสเปกใช้ราคาฐาน+วัสดุ+แพ็กเกจสด */
+  function cartUnitPrice(line) {
+    if (line && line.config && WehaConfig) {
+      var priced = WehaConfig.priceConfig(line.id, line.config);
+      return priced ? priced.total : 0;
+    }
+    return isKnownProductId(line && line.id) ? PRODUCTS[line.id].price : 0;
+  }
+
+  /* คำนวณราคารวมของสินค้าทุกชิ้นในตะกร้าโดยใช้ราคาต่อชิ้นที่คำนวณสด */
   function cartTotal() {
-    return cart.reduce(function (sum, line) { return sum + PRODUCTS[line.id].price * line.qty; }, 0);
+    return cart.reduce(function (sum, line) { return sum + cartUnitPrice(line) * line.qty; }, 0);
   }
 
-  /* สร้างข้อความสรุปรายการสินค้าแบบสั้นสำหรับแสดงในหน้าต่างยืนยัน */
+  /* สร้างชื่อที่อ่านออกเสียงสำหรับปุ่ม +/- และลบ โดยแยกรายการจัดสเปกที่รุ่นเดียวกันให้ชัดเจน */
+  function cartLineAccessibleName(line) {
+    var product = PRODUCTS[line.id];
+    if (line.config && WehaConfig) {
+      return product.name + ' แบบจัดสเปก ' + WehaConfig.summary(line.id, line.config).text;
+    }
+    return product.name;
+  }
+
+  /* สร้างข้อความสรุปรายการสินค้าสำหรับหน้าต่างยืนยัน รวมสรุปตัวเลือกของรายการจัดสเปก */
   function cartLineText() {
-    return cart.map(function (line) { return PRODUCTS[line.id].name + ' × ' + line.qty; }).join(', ');
+    return cart.map(function (line) {
+      var product = PRODUCTS[line.id];
+      if (line.config && WehaConfig) {
+        return product.name + ' (จัดสเปก: ' + WehaConfig.summary(line.id, line.config).text + ') × ' + line.qty;
+      }
+      return product.name + ' × ' + line.qty;
+    }).join(', ');
   }
 
-  /* วาดตะกร้าใหม่ทั้งชุด: ป้ายตัวเลข รายการ หรือสถานะว่าง และยอดรวม */
+  /* ค้นหาองค์ประกอบแถวสินค้าในตะกร้าตามคีย์รายการ ใช้คืนโฟกัสหลังวาดใหม่ */
+  function findCartItemEl(key) {
+    return $$('.cart-item', cartBody).find(function (el) { return el.dataset.key === key; });
+  }
+
+  /* วาดตะกร้าใหม่ทั้งชุดด้วย createElement/textContent: ป้ายตัวเลข รายการจัดสเปก/ปกติ หรือสถานะว่าง และยอดรวม */
   function renderCart() {
     var count = cartCount();
     var badge = $('#cart-count');
@@ -172,38 +252,147 @@
     cartOpenBtn.setAttribute('aria-label', count ? 'เปิดตะกร้าสินค้า มีสินค้า ' + count + ' ชิ้น' : 'เปิดตะกร้าสินค้า ยังไม่มีสินค้า');
 
     if (!cart.length) {
-      cartBody.innerHTML = '<div class="cart-empty">' +
-        '<span class="cart-empty__art" aria-hidden="true"><svg class="icon"><use href="#icon-bag"></use></svg></span>' +
-        '<h3>ยังไม่มีโดรนในตะกร้า</h3>' +
-        '<p>เลือกดูคอลเลกชัน แล้วเพิ่มรุ่นที่ถูกใจไว้ที่นี่ เราจะเก็บรายการให้คุณเอง</p>' +
-        '<button class="btn btn--primary" type="button" data-cart-cta>ไปชมคอลเลกชัน <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>' +
-        '</div>';
+      var empty = document.createElement('div');
+      empty.className = 'cart-empty';
+      var art = document.createElement('span');
+      art.className = 'cart-empty__art';
+      art.setAttribute('aria-hidden', 'true');
+      art.appendChild(createCartIcon('icon-bag'));
+      var emptyTitle = document.createElement('h3');
+      emptyTitle.textContent = 'ยังไม่มีโดรนในตะกร้า';
+      var emptyText = document.createElement('p');
+      emptyText.textContent = 'เลือกดูคอลเลกชัน แล้วเพิ่มรุ่นที่ถูกใจไว้ที่นี่ เราจะเก็บรายการให้คุณเอง';
+      var emptyCta = document.createElement('button');
+      emptyCta.className = 'btn btn--primary';
+      emptyCta.type = 'button';
+      emptyCta.setAttribute('data-cart-cta', '');
+      emptyCta.appendChild(document.createTextNode('ไปชมคอลเลกชัน '));
+      emptyCta.appendChild(createCartIcon('icon-arrow-right'));
+      empty.appendChild(art);
+      empty.appendChild(emptyTitle);
+      empty.appendChild(emptyText);
+      empty.appendChild(emptyCta);
+      cartBody.replaceChildren(empty);
       cartFoot.hidden = true;
       return;
     }
 
-    cartBody.innerHTML = '<ul class="cart-items" aria-label="รายการสินค้าในตะกร้า">' + cart.map(function (line) {
+    var list = document.createElement('ul');
+    list.className = 'cart-items';
+    list.setAttribute('aria-label', 'รายการสินค้าในตะกร้า');
+    cart.forEach(function (line) {
       var product = PRODUCTS[line.id];
-      return '<li class="cart-item" data-id="' + product.id + '">' +
-        '<div class="cart-item__thumb"><img src="' + product.img + '" alt="' + product.alt + '" width="92" height="92"></div>' +
-        '<div class="cart-item__info">' +
-          '<p class="cart-item__name">' + product.name + '</p>' +
-          '<p class="cart-item__meta">' + product.th + ' · ราคาต่อชิ้น ' + baht(product.price) + '</p>' +
-          '<div class="qty" role="group" aria-label="จำนวน ' + product.name + '">' +
-            '<button class="qty__btn" type="button" data-qty="-1" aria-label="ลดจำนวน ' + product.name + '"' + (line.qty <= 1 ? ' disabled' : '') + '><svg class="icon" aria-hidden="true"><use href="#icon-minus"></use></svg></button>' +
-            '<span class="qty__val" aria-live="polite">' + line.qty + '</span>' +
-            '<button class="qty__btn" type="button" data-qty="1" aria-label="เพิ่มจำนวน ' + product.name + '"' + (line.qty >= MAX_QTY ? ' disabled' : '') + '><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg></button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="cart-item__right">' +
-          '<span class="cart-item__price">' + baht(product.price * line.qty) + '</span>' +
-          '<button class="cart-item__remove" type="button" data-remove aria-label="ลบ ' + product.name + ' ออกจากตะกร้า"><svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg></button>' +
-        '</div>' +
-      '</li>';
-    }).join('') + '</ul>';
+      var key = cartLineKey(line);
+      var unitPrice = cartUnitPrice(line);
+      var accessibleName = cartLineAccessibleName(line);
+      var configured = Boolean(line.config && WehaConfig);
+      var priced = configured ? WehaConfig.priceConfig(line.id, line.config) : null;
+      var summary = configured ? WehaConfig.summary(line.id, line.config) : null;
+
+      var item = document.createElement('li');
+      item.className = 'cart-item' + (configured ? ' cart-item--configured' : '');
+      item.dataset.key = key;
+      item.dataset.id = product.id;
+
+      var thumb = document.createElement('div');
+      thumb.className = 'cart-item__thumb';
+      var img = document.createElement('img');
+      img.src = product.img;
+      img.alt = product.alt;
+      img.width = 92;
+      img.height = 92;
+      img.loading = 'lazy';
+      thumb.appendChild(img);
+
+      var info = document.createElement('div');
+      info.className = 'cart-item__info';
+
+      var name = document.createElement('p');
+      name.className = 'cart-item__name';
+      name.appendChild(document.createTextNode(product.name));
+      if (configured) {
+        var tag = document.createElement('span');
+        tag.className = 'cart-item__badge';
+        tag.textContent = 'จัดสเปก';
+        name.appendChild(document.createTextNode(' '));
+        name.appendChild(tag);
+      }
+
+      var configLine = null;
+      if (summary) {
+        configLine = document.createElement('p');
+        configLine.className = 'cart-item__config';
+        var swatch = document.createElement('span');
+        swatch.className = 'cart-item__swatch';
+        swatch.setAttribute('aria-hidden', 'true');
+        if (priced) { swatch.style.backgroundColor = priced.color.hex; }
+        configLine.appendChild(swatch);
+        configLine.appendChild(document.createTextNode(summary.text));
+      }
+
+      var meta = document.createElement('p');
+      meta.className = 'cart-item__meta';
+      meta.textContent = product.th + ' · ราคาต่อชิ้น ' + baht(unitPrice) + (configured ? ' · ราคารวมตัวเลือกแล้ว' : '');
+
+      var qtyWrap = document.createElement('div');
+      qtyWrap.className = 'qty';
+      qtyWrap.setAttribute('role', 'group');
+      qtyWrap.setAttribute('aria-label', 'จำนวน ' + accessibleName);
+
+      var minus = document.createElement('button');
+      minus.className = 'qty__btn';
+      minus.type = 'button';
+      minus.dataset.qty = '-1';
+      minus.disabled = line.qty <= 1;
+      minus.setAttribute('aria-label', 'ลดจำนวน ' + accessibleName);
+      minus.appendChild(createCartIcon('icon-minus'));
+
+      var qtyVal = document.createElement('span');
+      qtyVal.className = 'qty__val';
+      qtyVal.setAttribute('aria-live', 'polite');
+      qtyVal.textContent = String(line.qty);
+
+      var plus = document.createElement('button');
+      plus.className = 'qty__btn';
+      plus.type = 'button';
+      plus.dataset.qty = '1';
+      plus.disabled = line.qty >= MAX_QTY;
+      plus.setAttribute('aria-label', 'เพิ่มจำนวน ' + accessibleName);
+      plus.appendChild(createCartIcon('icon-plus'));
+
+      qtyWrap.appendChild(minus);
+      qtyWrap.appendChild(qtyVal);
+      qtyWrap.appendChild(plus);
+
+      info.appendChild(name);
+      if (configLine) { info.appendChild(configLine); }
+      info.appendChild(meta);
+      info.appendChild(qtyWrap);
+
+      var right = document.createElement('div');
+      right.className = 'cart-item__right';
+      var priceEl = document.createElement('span');
+      priceEl.className = 'cart-item__price';
+      priceEl.textContent = baht(unitPrice * line.qty);
+      var remove = document.createElement('button');
+      remove.className = 'cart-item__remove';
+      remove.type = 'button';
+      remove.setAttribute('data-remove', '');
+      remove.setAttribute('aria-label', 'ลบ ' + accessibleName + ' ออกจากตะกร้า');
+      remove.appendChild(createCartIcon('icon-trash'));
+      right.appendChild(priceEl);
+      right.appendChild(remove);
+
+      item.appendChild(thumb);
+      item.appendChild(info);
+      item.appendChild(right);
+      list.appendChild(item);
+    });
+    cartBody.replaceChildren(list);
     cartFoot.hidden = false;
-    $('#cart-subtotal').textContent = baht(cartTotal());
-    $('#cart-total').textContent = baht(cartTotal());
+    var total = baht(cartTotal());
+    $('#cart-subtotal').textContent = total;
+    $('#cart-total').textContent = total;
   }
 
   /* ขยับป้ายจำนวนสินค้าบนหัวเว็บเพื่อบอกว่ามีการเพิ่มรายการ */
@@ -214,11 +403,10 @@
     badge.classList.add('is-bump');
   }
 
-  /* เพิ่มสินค้าลงตะกร้า ถ้ามีอยู่แล้วให้บวกจำนวนแต่ไม่เกินเพดานที่กำหนด */
+  /* เพิ่มสินค้าปกติลงตะกร้า: รวมจำนวนเฉพาะรายการปกติรุ่นเดียวกัน ไม่ปนกับรายการจัดสเปก */
   function addToCart(id) {
-    var product = PRODUCTS[id];
-    if (!product) { return; }
-    var existing = cart.find(function (line) { return line.id === id; });
+    if (!isKnownProductId(id)) { return; }
+    var existing = cart.find(function (line) { return line.id === id && !line.config; });
     if (existing) {
       existing.qty = Math.min(MAX_QTY, existing.qty + 1);
     } else {
@@ -229,23 +417,58 @@
     bumpBadge();
   }
 
-  /* ปรับจำนวนสินค้าในตะกร้าตามส่วนต่าง +1 หรือ -1 และบันทึกใหม่ */
-  function changeQty(id, delta) {
-    var line = cart.find(function (item) { return item.id === id; });
+  /* เพิ่มรายการจัดสเปกจากแคตตาล็อกกลาง: normalize ตัวเลือกใหม่ ตรวจ allowlist และรวมจำนวนเฉพาะการตั้งค่าที่เหมือนกันทุกค่า */
+  function addConfiguredToCart(modelId, rawConfig) {
+    if (!WehaConfig || typeof modelId !== 'string') { return false; }
+    if (!Object.prototype.hasOwnProperty.call(WehaConfig.models, modelId) || !isKnownProductId(modelId)) { return false; }
+    if (!rawConfig || typeof rawConfig !== 'object' || Array.isArray(rawConfig)) { return false; }
+    var config = WehaConfig.normalizeConfig(modelId, rawConfig);
+    var newLine = { id: modelId, qty: 1, config: config };
+    var key = cartLineKey(newLine);
+    var existing = cart.find(function (line) { return cartLineKey(line) === key; });
+    if (existing) {
+      existing.qty = Math.min(MAX_QTY, existing.qty + 1);
+    } else {
+      cart.push(newLine);
+    }
+    saveCart();
+    renderCart();
+    bumpBadge();
+    return true;
+  }
+
+  /* ปรับจำนวนสินค้าตามส่วนต่าง +1/-1 จากคีย์รายการ แล้วคืนโฟกัสให้ปุ่มที่ยังใช้งานได้แม้ถึงขอบหรือปุ่มตรงข้ามถูก disable */
+  function changeQty(key, delta) {
+    var line = cart.find(function (item) { return cartLineKey(item) === key; });
     if (!line) { return; }
     line.qty = Math.min(MAX_QTY, Math.max(1, line.qty + delta));
     saveCart();
     renderCart();
-    var selector = '.cart-item[data-id="' + id + '"] ';
-    var target = $(selector + '[data-qty="' + delta + '"]');
+    var itemEl = findCartItemEl(key);
+    if (!itemEl) { return; }
+    var target = itemEl.querySelector('[data-qty="' + (delta < 0 ? '-1' : '1') + '"]');
+    if (!target || target.disabled) {
+      target = itemEl.querySelector('[data-qty="' + (delta < 0 ? '1' : '-1') + '"]');
+    }
     if (target && !target.disabled) { target.focus({ preventScroll: true }); }
   }
 
-  /* ลบสินค้าออกจากตะกร้าแล้ววาดใหม่ */
-  function removeFromCart(id) {
-    cart = cart.filter(function (line) { return line.id !== id; });
+  /* ลบสินค้าตามคีย์รายการแล้ววาดใหม่ พร้อมย้ายโฟกัสไปปุ่มลบของรายการถัดไปหรือ CTA ตะกร้าว่าง */
+  function removeFromCart(key) {
+    var index = cart.findIndex(function (line) { return cartLineKey(line) === key; });
+    if (index < 0) { return; }
+    cart.splice(index, 1);
     saveCart();
     renderCart();
+    var items = $$('.cart-item', cartBody);
+    if (items.length) {
+      var nextItem = items[Math.min(index, items.length - 1)];
+      var nextRemove = nextItem.querySelector('[data-remove]');
+      if (nextRemove) { nextRemove.focus({ preventScroll: true }); }
+    } else {
+      var fallback = $('[data-cart-cta]', cartBody) || $('#cart-close-btn');
+      if (fallback) { fallback.focus({ preventScroll: true }); }
+    }
   }
 
   /* ---------- ระบบเลเยอร์ซ้อน: ตะกร้า หน้าต่างย่อย และการคืนโฟกัส ---------- */
@@ -345,23 +568,72 @@
   var checkoutModal = $('#checkout-modal');
   var checkoutForm = $('#checkout-form');
 
-  /* เติมสรุปรายการสั่งจองจากตะกร้าปัจจุบันก่อนเปิดหน้าต่าง */
+  /* เติมสรุปรายการสั่งจองด้วย createElement/textContent: แสดงชื่อรุ่น สรุปตัวเลือกของรายการจัดสเปก จำนวน และราคาต่อรายการ */
   function renderCheckoutSummary() {
     var wrap = $('#checkout-summary');
+    wrap.replaceChildren();
     if (!cart.length) {
-      wrap.innerHTML = '<p class="checkout-summary__line"><span>ตะกร้าของคุณว่างอยู่</span></p>';
+      var emptyRow = document.createElement('p');
+      emptyRow.className = 'checkout-summary__line';
+      var emptyText = document.createElement('span');
+      emptyText.textContent = 'ตะกร้าของคุณว่างอยู่';
+      emptyRow.appendChild(emptyText);
+      wrap.appendChild(emptyRow);
       return;
     }
-    wrap.innerHTML =
-      '<p class="checkout-summary__title">สรุปรายการสั่งจอง</p>' +
-      cart.map(function (line) {
-        var product = PRODUCTS[line.id];
-        return '<div class="checkout-summary__line"><span>' + product.name + ' × ' + line.qty + '</span><span>' + baht(product.price * line.qty) + '</span></div>';
-      }).join('') +
-      '<div class="checkout-summary__total"><span>ยอดรวม</span><strong>' + baht(cartTotal()) + '</strong></div>';
+
+    var title = document.createElement('p');
+    title.className = 'checkout-summary__title';
+    title.textContent = 'สรุปรายการสั่งจอง';
+    wrap.appendChild(title);
+
+    cart.forEach(function (line) {
+      var product = PRODUCTS[line.id];
+      var summary = line.config && WehaConfig ? WehaConfig.summary(line.id, line.config) : null;
+      var priced = line.config && WehaConfig ? WehaConfig.priceConfig(line.id, line.config) : null;
+      var row = document.createElement('div');
+      row.className = 'checkout-summary__line' + (summary ? ' checkout-summary__line--configured' : '');
+
+      var info = document.createElement('span');
+      info.className = 'checkout-summary__info';
+      var name = document.createElement('span');
+      name.className = 'checkout-summary__name';
+      name.textContent = product.name + ' × ' + line.qty + (summary ? ' · จัดสเปก' : '');
+      info.appendChild(name);
+      if (summary) {
+        var sub = document.createElement('small');
+        sub.className = 'checkout-summary__config';
+        if (priced) {
+          var swatch = document.createElement('span');
+          swatch.className = 'cart-item__swatch';
+          swatch.setAttribute('aria-hidden', 'true');
+          swatch.style.backgroundColor = priced.color.hex;
+          sub.appendChild(swatch);
+        }
+        sub.appendChild(document.createTextNode(summary.text));
+        info.appendChild(sub);
+      }
+
+      var priceEl = document.createElement('span');
+      priceEl.className = 'checkout-summary__price';
+      priceEl.textContent = baht(cartUnitPrice(line) * line.qty);
+      row.appendChild(info);
+      row.appendChild(priceEl);
+      wrap.appendChild(row);
+    });
+
+    var totalRow = document.createElement('div');
+    totalRow.className = 'checkout-summary__total';
+    var totalLabel = document.createElement('span');
+    totalLabel.textContent = 'ยอดรวม';
+    var totalValue = document.createElement('strong');
+    totalValue.textContent = baht(cartTotal());
+    totalRow.appendChild(totalLabel);
+    totalRow.appendChild(totalValue);
+    wrap.appendChild(totalRow);
   }
 
-  /* ล้างฟอร์ม คำเตือน และสลับกลับไปหน้าฟอร์มก่อนส่งคำสั่งจอง */
+  /* ล้างฟอร์ม คำเตือน และสลับกลับไปหน้าฟอร์มก่อนส่งคำสั่งจอง รวมทั้งคืน aria-labelledby ให้หัวข้อฟอร์ม */
   function resetCheckoutForm() {
     checkoutForm.reset();
     $$('.field.is-invalid', checkoutForm).forEach(function (field) { field.classList.remove('is-invalid'); });
@@ -369,6 +641,7 @@
     $$('[aria-invalid]', checkoutForm).forEach(function (input) { input.setAttribute('aria-invalid', 'false'); });
     $('#checkout-content').hidden = false;
     $('#checkout-success').hidden = true;
+    checkoutModal.setAttribute('aria-labelledby', 'checkout-title');
   }
 
   /* ---------- ฟอร์มและการตรวจสอบความถูกต้อง ---------- */
@@ -715,14 +988,14 @@
       var qtyBtn = target.closest('[data-qty]');
       if (qtyBtn) {
         var item = qtyBtn.closest('.cart-item');
-        if (item) { changeQty(item.dataset.id, Number(qtyBtn.dataset.qty)); }
+        if (item) { changeQty(item.dataset.key, Number(qtyBtn.dataset.qty)); }
         return;
       }
 
       var removeBtn = target.closest('[data-remove]');
       if (removeBtn) {
         var removeItem = removeBtn.closest('.cart-item');
-        if (removeItem) { removeFromCart(removeItem.dataset.id); }
+        if (removeItem) { removeFromCart(removeItem.dataset.key); }
         return;
       }
 
@@ -765,9 +1038,18 @@
         ['ผู้สั่งจอง', name],
         ['ติดต่อกลับ', phone + ' · ' + email]
       ];
-      $('#order-recap').innerHTML = rows.map(function (row) {
-        return '<div><dt>' + row[0] + '</dt><dd>' + row[1] + '</dd></div>';
-      }).join('');
+      var recap = $('#order-recap');
+      recap.replaceChildren();
+      rows.forEach(function (row) {
+        var rowEl = document.createElement('div');
+        var term = document.createElement('dt');
+        var detail = document.createElement('dd');
+        term.textContent = row[0];
+        detail.textContent = row[1];
+        rowEl.appendChild(term);
+        rowEl.appendChild(detail);
+        recap.appendChild(rowEl);
+      });
 
       cart = [];
       saveCart();
@@ -776,8 +1058,16 @@
       $('#checkout-content').hidden = true;
       var success = $('#checkout-success');
       success.hidden = false;
+      checkoutModal.setAttribute('aria-labelledby', 'checkout-success-title');
       success.focus({ preventScroll: true });
       success.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+    });
+
+    /* รับการตั้งค่าที่ normalize แล้วจากโชว์รูม 3D: เพิ่มลงตะกร้าและเปิดลิ้นชักพร้อมคืนโฟกัสไปปุ่มหลักเมื่อปิด */
+    document.addEventListener('weha:add-configured', function (event) {
+      var detail = event && event.detail ? event.detail : {};
+      var added = addConfiguredToCart(detail.modelId, detail.config);
+      if (added) { openOverlay(cartDrawer, $('#config-add-btn')); }
     });
 
     document.addEventListener('keydown', function (event) {

@@ -24,6 +24,14 @@
     <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
     <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
     <symbol id="icon-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="icon-cube" viewBox="0 0 24 24"><path d="M12 3 4.5 7.2v9.6L12 21l7.5-4.2V7.2L12 3Z"/><path d="M4.5 7.2 12 11.5l7.5-4.3M12 11.5V21"/></symbol>
+    <symbol id="icon-rotate-left" viewBox="0 0 24 24"><path d="M3.5 4.5v5.5H9"/><path d="M4 14.5a8.5 8.5 0 1 0 2.4-8.8L3.5 10"/></symbol>
+    <symbol id="icon-rotate-right" viewBox="0 0 24 24"><path d="M20.5 4.5v5.5H15"/><path d="M20 14.5a8.5 8.5 0 1 1-2.4-8.8L20.5 10"/></symbol>
+    <symbol id="icon-zoom-in" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6M7.5 10.5h6M10.5 7.5v6"/></symbol>
+    <symbol id="icon-zoom-out" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6M7.5 10.5h6"/></symbol>
+    <symbol id="icon-auto-rotate" viewBox="0 0 24 24"><path d="M20.5 4v5.5H15"/><path d="M3.5 12a8.5 8.5 0 0 1 14.3-6.2L20.5 8"/><path d="M3.5 20v-5.5H9"/><path d="M20.5 12a8.5 8.5 0 0 1-14.3 6.2L3.5 16"/></symbol>
+    <symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></symbol>
+    <symbol id="icon-fullscreen" viewBox="0 0 24 24"><path d="M8.5 3.5h-5v5M15.5 3.5h5v5M20.5 15.5v5h-5M8.5 20.5h-5v-5"/></symbol>
   </svg>
 
   <a class="skip-link" href="#main">ข้ามไปที่เนื้อหาหลัก</a>
@@ -42,6 +50,7 @@
 
       <nav class="nav-desktop" aria-label="เมนูหลัก">
         <a href="#collection">คอลเลกชัน</a>
+        <a href="#configurator">จัดสเปก 3D</a>
         <a href="#technology">เทคโนโลยี</a>
         <a href="#compare">เปรียบเทียบ</a>
         <a href="#concierge">บริการ</a>
@@ -76,6 +85,11 @@
             <a class="btn btn--primary" href="#collection">เลือกชมคอลเลกชัน <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
             <a class="btn btn--ghost" href="#booking">นัดชมแบบตัวต่อตัว</a>
           </div>
+          <a class="hero-atelier" href="#configurator" aria-label="เปิดโชว์รูมจัดสเปก 3D">
+            <span class="hero-atelier__icon" aria-hidden="true"><svg class="icon"><use href="#icon-cube"></use></svg></span>
+            <span class="hero-atelier__copy"><small>Atelier 3D · ห้องจัดสเปก</small><strong>จัดสเปก 3D ดูได้ทุกมุมก่อนขึ้นบิน</strong></span>
+            <svg class="icon hero-atelier__arrow" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+          </a>
           <ul class="hero-proof" aria-label="บริการของเรา">
             <li>ส่งมอบถึงบ้านทั่วไทย</li>
             <li>สอนบินจนมั่นใจ</li>
@@ -146,6 +160,7 @@
               <div class="price-row"><span class="price">฿189,900</span><span class="price-note">รวม VAT · ส่งมอบฟรี</span></div>
               <div class="product-actions">
                 <button class="btn btn--primary" type="button" data-add="halcyon"><svg class="icon" aria-hidden="true"><use href="#icon-bag"></use></svg>เพิ่มลงตะกร้า</button>
+                <a class="btn btn--outline btn--configure" href="#configurator" data-configure="halcyon"><svg class="icon" aria-hidden="true"><use href="#icon-cube"></use></svg>จัดสเปก 3D</a>
                 <button class="btn btn--text" type="button" data-detail="halcyon">ดูสเปกเต็ม <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
               </div>
             </div>
@@ -169,6 +184,7 @@
               <div class="price-row"><span class="price">฿124,900</span><span class="price-note">รวม VAT · ส่งมอบฟรี</span></div>
               <div class="product-actions">
                 <button class="btn btn--primary" type="button" data-add="atelier"><svg class="icon" aria-hidden="true"><use href="#icon-bag"></use></svg>เพิ่มลงตะกร้า</button>
+                <a class="btn btn--outline btn--configure" href="#configurator" data-configure="atelier"><svg class="icon" aria-hidden="true"><use href="#icon-cube"></use></svg>จัดสเปก 3D</a>
                 <button class="btn btn--text" type="button" data-detail="atelier">ดูสเปกเต็ม <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
               </div>
             </div>
@@ -192,10 +208,279 @@
               <div class="price-row"><span class="price">฿54,900</span><span class="price-note">รวม VAT · ส่งมอบฟรี</span></div>
               <div class="product-actions">
                 <button class="btn btn--primary" type="button" data-add="nomad"><svg class="icon" aria-hidden="true"><use href="#icon-bag"></use></svg>เพิ่มลงตะกร้า</button>
+                <a class="btn btn--outline btn--configure" href="#configurator" data-configure="nomad"><svg class="icon" aria-hidden="true"><use href="#icon-cube"></use></svg>จัดสเปก 3D</a>
                 <button class="btn btn--text" type="button" data-detail="nomad">ดูสเปกเต็ม <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
               </div>
             </div>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- T8: โชว์รูมจัดสเปก 3D สไตล์ตัวแทนขายรถพาชมรอบคัน -->
+    <section class="section configurator" id="configurator" aria-labelledby="configurator-title">
+      <div class="container">
+        <div class="section-head configurator-head reveal">
+          <div class="configurator-head__lead">
+            <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span>Atelier 3D · ห้องจัดสเปก</p>
+            <h2 class="display" id="configurator-title">ประกอบโดรนในแบบของคุณ<br>ก่อนก้าวขึ้นไปบนท้องฟ้า</h2>
+          </div>
+          <p class="section-intro">เหมือนตัวแทนขายรถพาเดินรอบคัน ลากเพื่อดูได้ทุกมุม เลือกสี ผิว และแพ็กเกจ แล้วเห็นการเปลี่ยนแปลงบนตัวเครื่องพร้อมราคารวมทันที</p>
+        </div>
+
+        <div class="showroom reveal" id="showroom">
+          <div class="stage-col">
+            <div class="stage" id="config-stage" data-model="halcyon">
+              <div class="stage__viewport" id="stage-viewport">
+                <canvas class="stage__canvas" id="drone-canvas" width="1200" height="750" tabindex="0" role="img" aria-label="แบบจำลอง 3D ของ Halcyon H1 สี Obsidian Ink ผิว Satin หมุนได้ 360 องศา" aria-describedby="stage-help">เบราว์เซอร์ของคุณไม่รองรับการแสดงผลสำหรับโชว์รูม 3D</canvas>
+
+                <div class="stage__loading" id="stage-loading" role="status">
+                  <span class="stage__spinner" aria-hidden="true"></span>
+                  <span>กำลังเตรียมโชว์รูม 3D…</span>
+                </div>
+
+                <div class="stage__fallback" id="stage-fallback" hidden>
+                  <img id="stage-fallback-img" src="assets/images/product-halcyon.jpg" alt="ภาพสำรอง Halcyon H1" width="1600" height="1042" loading="lazy">
+                  <div class="stage__fallback-copy">
+                    <strong id="stage-fallback-title">กำลังแสดงภาพสำรองของโดรน</strong>
+                    <p id="stage-fallback-text">คุณยังเลือกสี วัสดุ แพ็กเกจ และเพิ่มการตั้งค่าลงตะกร้าได้ตามปกติ</p>
+                    <small id="stage-fallback-config"></small>
+                  </div>
+                </div>
+
+                <div class="stage__topbar">
+                  <span class="stage__badge">Atelier 3D <span>เดโม</span></span>
+                  <span class="stage__model"><strong id="stage-model-name">Halcyon H1</strong><small id="stage-finish">Satin · Obsidian Ink</small></span>
+                </div>
+
+                <div class="stage__hotspots" id="stage-hotspots" role="group" aria-label="จุดสำคัญบนโดรน" hidden>
+                  <svg class="hotspot-lines" id="hotspot-lines" aria-hidden="true" focusable="false">
+                    <line data-line="camera"></line><line data-line="gimbal"></line><line data-line="battery"></line><line data-line="rotor"></line>
+                    <circle data-anchor="camera" r="3"></circle><circle data-anchor="gimbal" r="3"></circle><circle data-anchor="battery" r="3"></circle><circle data-anchor="rotor" r="3"></circle>
+                  </svg>
+                  <button class="hotspot" type="button" data-hotspot="camera" aria-expanded="false" aria-describedby="hotspot-desc-camera">
+                    <span class="hotspot__label"><span class="hotspot__text">กล้อง 8K</span><span class="hotspot__plus" aria-hidden="true">+</span></span>
+                    <span class="sr-only hotspot__desc" id="hotspot-desc-camera"></span>
+                  </button>
+                  <button class="hotspot" type="button" data-hotspot="gimbal" aria-expanded="false" aria-describedby="hotspot-desc-gimbal">
+                    <span class="hotspot__label"><span class="hotspot__text">กิมบอล</span><span class="hotspot__plus" aria-hidden="true">+</span></span>
+                    <span class="sr-only hotspot__desc" id="hotspot-desc-gimbal"></span>
+                  </button>
+                  <button class="hotspot" type="button" data-hotspot="battery" aria-expanded="false" aria-describedby="hotspot-desc-battery">
+                    <span class="hotspot__label"><span class="hotspot__text">แบตเตอรี่</span><span class="hotspot__plus" aria-hidden="true">+</span></span>
+                    <span class="sr-only hotspot__desc" id="hotspot-desc-battery"></span>
+                  </button>
+                  <button class="hotspot" type="button" data-hotspot="rotor" aria-expanded="false" aria-describedby="hotspot-desc-rotor">
+                    <span class="hotspot__label"><span class="hotspot__text">ใบพัด</span><span class="hotspot__plus" aria-hidden="true">+</span></span>
+                    <span class="sr-only hotspot__desc" id="hotspot-desc-rotor"></span>
+                  </button>
+                </div>
+
+                <div class="hotspot-info" id="hotspot-info" aria-hidden="true">
+                  <span class="hotspot-info__eyebrow">จุดสำคัญ · เดโม</span>
+                  <strong id="hotspot-info-title"></strong>
+                  <p id="hotspot-info-text"></p>
+                </div>
+              </div>
+
+              <div class="stage__console">
+                <div class="stage__carousel" role="group" aria-label="เลือกมุมมองกล้องสำเร็จรูป">
+                  <button class="carousel-arrow carousel-arrow--prev" type="button" id="view-prev" aria-label="มุมมองก่อนหน้า"><svg class="icon" aria-hidden="true"><use href="#icon-chevron"></use></svg></button>
+                  <div class="stage__dots" id="view-dots">
+                    <button class="view-dot" type="button" data-view="hero" aria-pressed="true" aria-label="มุมมอง 3/4 หน้า"><span class="view-dot__mark" aria-hidden="true"></span></button>
+                    <button class="view-dot" type="button" data-view="side" aria-pressed="false" aria-label="มุมมองด้านข้าง"><span class="view-dot__mark" aria-hidden="true"></span></button>
+                    <button class="view-dot" type="button" data-view="top" aria-pressed="false" aria-label="มุมมองด้านบน"><span class="view-dot__mark" aria-hidden="true"></span></button>
+                    <button class="view-dot" type="button" data-view="camera" aria-pressed="false" aria-label="มุมมองโชว์กล้อง"><span class="view-dot__mark" aria-hidden="true"></span></button>
+                  </div>
+                  <button class="carousel-arrow carousel-arrow--next" type="button" id="view-next" aria-label="มุมมองถัดไป"><svg class="icon" aria-hidden="true"><use href="#icon-chevron"></use></svg></button>
+                </div>
+                <p class="stage__view-caption" id="view-caption" aria-hidden="true">3/4 หน้า</p>
+
+                <div class="stage__dock" role="group" aria-label="ควบคุมการหมุนและซูม">
+                  <button class="stage-btn" type="button" id="stage-rotate-left" aria-label="หมุนโดรนไปทางซ้าย 45 องศา"><svg class="icon" aria-hidden="true"><use href="#icon-rotate-left"></use></svg><span>หมุนซ้าย</span></button>
+                  <button class="stage-btn" type="button" id="stage-rotate-right" aria-label="หมุนโดรนไปทางขวา 45 องศา"><svg class="icon" aria-hidden="true"><use href="#icon-rotate-right"></use></svg><span>หมุนขวา</span></button>
+                  <button class="stage-btn" type="button" id="stage-zoom-in" aria-label="ซูมเข้าใกล้โดรน"><svg class="icon" aria-hidden="true"><use href="#icon-zoom-in"></use></svg><span>ซูมเข้า</span></button>
+                  <button class="stage-btn" type="button" id="stage-zoom-out" aria-label="ซูมออกห่างจากโดรน"><svg class="icon" aria-hidden="true"><use href="#icon-zoom-out"></use></svg><span>ซูมออก</span></button>
+                  <button class="stage-btn" type="button" id="stage-auto" aria-pressed="false" aria-label="หมุนอัตโนมัติ"><svg class="icon" aria-hidden="true"><use href="#icon-auto-rotate"></use></svg><span>หมุนอัตโนมัติ</span></button>
+                  <button class="stage-btn" type="button" id="stage-reset-view" aria-label="รีเซ็ตมุมมองกลับเป็น 3/4 หน้า"><svg class="icon" aria-hidden="true"><use href="#icon-target"></use></svg><span>รีเซ็ตมุม</span></button>
+                  <button class="stage-btn" type="button" id="stage-fullscreen" aria-pressed="false" aria-label="เปิดโหมดเต็มจอ"><svg class="icon" aria-hidden="true"><use href="#icon-fullscreen"></use></svg><span id="stage-fullscreen-label">เต็มจอ</span></button>
+                  <button class="stage-btn hotspot-toggle" type="button" id="hotspot-toggle" aria-pressed="false" aria-label="แสดงป้ายจุดสำคัญบนโดรน"><span class="hotspot-toggle__sign" aria-hidden="true">+</span><span class="hotspot-toggle__label">แสดงจุดสำคัญ</span></button>
+                </div>
+
+                <p class="stage__hint" id="stage-help">ลากเพื่อหมุน 360° · ดับเบิลคลิกเพื่อรีเซ็ต · คลิกเวทีแล้วเลื่อนล้อเมาส์หรือบิดสองนิ้วเพื่อซูม · คีย์บอร์ด: ลูกศรหมุน, + / − ซูม, 0 รีเซ็ต</p>
+                <p class="sr-only" id="stage-live" role="status" aria-live="polite" aria-atomic="true"></p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="spec-panel" aria-labelledby="spec-model-name">
+            <div class="spec-hero">
+              <div class="spec-hero__top">
+                <p class="spec-panel__kicker"><span class="eyebrow__line" aria-hidden="true"></span>ฝ่ายออกแบบส่วนตัว · Atelier 3D</p>
+                <span class="demo-tag">เดโม</span>
+              </div>
+              <h3 class="spec-hero__name" id="spec-model-name">Halcyon H1</h3>
+              <p class="spec-hero__sub" id="spec-model-sub">เวหา ฮาล์ซิออน · เรือธงเพื่องานภาพยนตร์</p>
+            </div>
+            <dl class="spec-highlights" aria-label="สเปกเด่นของรุ่นที่เลือก">
+              <div><dt>เวลาบินสูงสุด</dt><dd id="spec-flight">48 นาที</dd></div>
+              <div><dt>กล้อง</dt><dd id="spec-camera">8K/60 · 1 นิ้ว</dd></div>
+              <div><dt>น้ำหนัก</dt><dd id="spec-weight">720 กรัม</dd></div>
+            </dl>
+            <p class="spec-panel__demo"><span class="spec-panel__demo-mark">เดโม</span> ตัวเลือก วัสดุ ราคา และสเปกทั้งหมดเป็นตัวอย่างสำหรับการสาธิต ไม่ใช่ข้อเสนอขายจริง</p>
+
+            <form class="config-form" id="config-form" novalidate>
+              <fieldset class="config-group">
+                <legend class="config-legend"><span class="config-legend__no">01</span><span class="config-legend__title">รุ่น</span><span class="config-legend__value" id="legend-model">Halcyon H1</span></legend>
+                <div class="model-list">
+                  <label class="model-option">
+                    <input class="sr-only" type="radio" name="config-model" value="halcyon" checked>
+                    <span class="model-option__body">
+                      <span class="model-option__main"><strong>Halcyon H1</strong><small>เรือธงเพื่องานภาพยนตร์</small></span>
+                      <span class="model-option__price">฿189,900<small>เวหา ฮาล์ซิออน</small></span>
+                    </span>
+                  </label>
+                  <label class="model-option">
+                    <input class="sr-only" type="radio" name="config-model" value="atelier">
+                    <span class="model-option__body">
+                      <span class="model-option__main"><strong>Atelier A5</strong><small>สายภาพยนตร์และงานตัดต่อ</small></span>
+                      <span class="model-option__price">฿124,900<small>เวหา อาเตอลิเยร์</small></span>
+                    </span>
+                  </label>
+                  <label class="model-option">
+                    <input class="sr-only" type="radio" name="config-model" value="nomad">
+                    <span class="model-option__body">
+                      <span class="model-option__main"><strong>Nomad N2</strong><small>พกพาง่าย น้ำหนักเบา</small></span>
+                      <span class="model-option__price">฿54,900<small>เวหา โนแมด</small></span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="config-group">
+                <legend class="config-legend"><span class="config-legend__no">02</span><span class="config-legend__title">สีตัวเครื่อง</span><span class="config-legend__value" id="legend-color">Obsidian Ink</span></legend>
+                <div class="swatch-grid">
+                  <label class="swatch-option">
+                    <input class="sr-only" type="radio" name="config-color" value="obsidian" checked>
+                    <span class="swatch-option__body"><span class="swatch-option__chip" style="--chip:#1b1e24" aria-hidden="true"></span><span class="swatch-option__text"><strong>Obsidian Ink</strong><small>ดำหมึก</small></span></span>
+                  </label>
+                  <label class="swatch-option">
+                    <input class="sr-only" type="radio" name="config-color" value="titanium">
+                    <span class="swatch-option__body"><span class="swatch-option__chip" style="--chip:#a6abb0" aria-hidden="true"></span><span class="swatch-option__text"><strong>Titanium</strong><small>ไทเทเนียม</small></span></span>
+                  </label>
+                  <label class="swatch-option">
+                    <input class="sr-only" type="radio" name="config-color" value="signal">
+                    <span class="swatch-option__body"><span class="swatch-option__chip" style="--chip:#e4571b" aria-hidden="true"></span><span class="swatch-option__text"><strong>Signal Orange</strong><small>ส้มสัญญาณ</small></span></span>
+                  </label>
+                  <label class="swatch-option">
+                    <input class="sr-only" type="radio" name="config-color" value="ivory">
+                    <span class="swatch-option__body"><span class="swatch-option__chip" style="--chip:#ece3d0" aria-hidden="true"></span><span class="swatch-option__text"><strong>Ivory</strong><small>งาช้าง</small></span></span>
+                  </label>
+                </div>
+                <div class="custom-color" id="custom-color-row">
+                  <input class="custom-color__input" type="color" id="config-custom-color" name="config-custom-color" value="#3a6ea5" aria-describedby="custom-color-help">
+                  <span class="custom-color__copy"><label for="config-custom-color">สีสั่งทำ</label><small id="custom-color-help">กดช่องสีเพื่อเลือกสีอิสระ ระบบจะใช้เป็นสีตัวเครื่องทันที</small></span>
+                  <output class="custom-color__value" id="custom-color-value" for="config-custom-color">#3A6EA5</output>
+                </div>
+              </fieldset>
+
+              <fieldset class="config-group">
+                <legend class="config-legend"><span class="config-legend__no">03</span><span class="config-legend__title">วัสดุและผิว</span><span class="config-legend__value" id="legend-material">Satin</span></legend>
+                <div class="material-list">
+                  <label class="material-option">
+                    <input class="sr-only" type="radio" name="config-material" value="satin" checked>
+                    <span class="material-option__body">
+                      <span class="material-option__swatch material-option__swatch--satin" aria-hidden="true"></span>
+                      <span class="material-option__text"><strong>Satin <em>ซาติน</em></strong><small>ผิวด้านละเอียดนุ่มมือ สะท้อนแสงอย่างสุภาพ</small></span>
+                      <b class="material-option__price">+฿0</b>
+                    </span>
+                  </label>
+                  <label class="material-option">
+                    <input class="sr-only" type="radio" name="config-material" value="anodized">
+                    <span class="material-option__body">
+                      <span class="material-option__swatch material-option__swatch--anodized" aria-hidden="true"></span>
+                      <span class="material-option__text"><strong>Anodized <em>อะโนไดซ์</em></strong><small>เคลือบเงาเหมือนอะลูมิเนียมเครื่องบิน</small></span>
+                      <b class="material-option__price">+฿7,900</b>
+                    </span>
+                  </label>
+                  <label class="material-option">
+                    <input class="sr-only" type="radio" name="config-material" value="carbon">
+                    <span class="material-option__body">
+                      <span class="material-option__swatch material-option__swatch--carbon" aria-hidden="true"></span>
+                      <span class="material-option__text"><strong>Carbon Signature <em>คาร์บอน</em></strong><small>ลายทอคาร์บอนพร้อมเคลือบเงาลึก</small></span>
+                      <b class="material-option__price">+฿15,900</b>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="config-group">
+                <legend class="config-legend"><span class="config-legend__no">04</span><span class="config-legend__title">แพ็กเกจเสริม</span><span class="config-legend__value">เลือกได้หลายรายการ</span></legend>
+                <div class="package-list">
+                  <label class="package-option">
+                    <input class="sr-only" type="checkbox" name="config-package" value="range">
+                    <span class="package-option__body">
+                      <span class="package-option__box" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
+                      <span class="package-option__text"><strong>ชุดแบตเตอรี่เดินทางไกล</strong><small>แบตเตอรี่สำรอง 2 ก้อน และที่ชาร์จสำหรับรถยนต์</small></span>
+                      <b class="package-option__price">+฿18,900</b>
+                    </span>
+                  </label>
+                  <label class="package-option">
+                    <input class="sr-only" type="checkbox" name="config-package" value="creator">
+                    <span class="package-option__body">
+                      <span class="package-option__box" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
+                      <span class="package-option__text"><strong>ชุดภาพยนตร์ Creator</strong><small>ชุดฟิลเตอร์ ND กระเป๋าเก็บฟิลเตอร์ และคู่มือตั้งค่าโทนสี</small></span>
+                      <b class="package-option__price">+฿32,900</b>
+                    </span>
+                  </label>
+                  <label class="package-option">
+                    <input class="sr-only" type="checkbox" name="config-package" value="leather">
+                    <span class="package-option__body">
+                      <span class="package-option__box" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
+                      <span class="package-option__text"><strong>กระเป๋าขนส่งหนังแท้</strong><small>กระเป๋าโครงแข็งบุผ้านุ่ม พร้อมช่องกันกระแทกสำหรับโดรน</small></span>
+                      <b class="package-option__price">+฿9,900</b>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="config-summary" aria-labelledby="config-summary-title">
+                <div class="config-summary__head"><h4 id="config-summary-title">สรุปการตั้งค่าของคุณ</h4><span>ราคาเดโม</span></div>
+                <dl class="config-summary__list">
+                  <div><dt>รุ่น</dt><dd id="summary-model">Halcyon H1</dd></div>
+                  <div><dt>สีตัวเครื่อง</dt><dd id="summary-color">Obsidian Ink · ดำหมึก</dd></div>
+                  <div><dt>วัสดุและผิว</dt><dd id="summary-material">Satin · ซาติน</dd></div>
+                  <div><dt>แพ็กเกจเสริม</dt><dd id="summary-packages">ไม่เลือกแพ็กเกจเสริม</dd></div>
+                </dl>
+                <div class="config-pricing" aria-label="รายละเอียดราคาเดโม">
+                  <div class="config-pricing__row"><span>ราคาฐาน</span><span id="price-base">฿189,900</span></div>
+                  <div class="config-pricing__row"><span>วัสดุและผิว <small id="price-material-name">Satin</small></span><span id="price-material">+฿0</span></div>
+                  <div class="config-pricing__row"><span>แพ็กเกจเสริม</span><span id="price-packages">+฿0</span></div>
+                  <div class="config-pricing__total"><span>ราคารวม <small>รวม VAT · ข้อมูลเดโม</small></span><span class="config-pricing__amount" id="config-total">฿189,900</span></div>
+                </div>
+              </div>
+
+              <div class="config-actions">
+                <button class="btn btn--outline btn--block config-reset" type="button" id="config-reset-btn"><svg class="icon" aria-hidden="true"><use href="#icon-rotate-left"></use></svg>รีเซ็ตการตั้งค่า</button>
+              </div>
+              <p class="sr-only" id="config-live" role="status" aria-live="polite" aria-atomic="true"></p>
+            </form>
+          </aside>
+        </div>
+      </div>
+
+      <div class="config-bar is-expanded" id="config-bar" aria-label="สรุปการตั้งค่าปัจจุบัน">
+        <div class="container config-bar__inner">
+          <div class="config-bar__summary" id="config-bar-summary">
+            <p class="config-bar__model"><strong id="bar-model-name">Halcyon H1</strong><span id="bar-model-th">เวหา ฮาล์ซิออน</span></p>
+            <p class="config-bar__options" id="bar-summary-text">Obsidian Ink · Satin · ไม่เลือกแพ็กเกจเสริม</p>
+          </div>
+          <button class="config-bar__price-toggle" type="button" id="config-bar-toggle" aria-expanded="true" aria-controls="config-bar-summary">
+            <span class="config-bar__price-label">ราคารวม <small>(เดโม)</small></span>
+            <strong class="config-bar__price" id="bar-total">฿189,900</strong>
+            <svg class="icon config-bar__chevron" aria-hidden="true"><use href="#icon-chevron"></use></svg>
+          </button>
+          <button class="btn btn--accent btn--lg config-bar__add" type="submit" form="config-form" id="config-add-btn"><svg class="icon" aria-hidden="true"><use href="#icon-bag"></use></svg>เพิ่มการตั้งค่านี้ลงตะกร้า</button>
         </div>
       </div>
     </section>
@@ -537,6 +822,7 @@
     </div>
     <nav class="mobile-nav" aria-label="เมนูหลักบนมือถือ">
       <a href="#collection" data-close-menu>คอลเลกชัน</a>
+      <a href="#configurator" data-close-menu>จัดสเปก 3D</a>
       <a href="#technology" data-close-menu>เทคโนโลยี</a>
       <a href="#compare" data-close-menu>เปรียบเทียบ</a>
       <a href="#concierge" data-close-menu>บริการ</a>
@@ -626,6 +912,7 @@
     </div>
   </div>
 
+  <script src="configurator.js" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>
