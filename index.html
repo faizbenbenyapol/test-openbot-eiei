@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>เวหาเฮาส์ — โดรนคัดสรรสำหรับคนที่มองโลกจากมุมสูง</title>
+  <meta name="description" content="เวหาเฮาส์คัดสรรโดรนส่วนตัวระดับพรีเมียม พร้อมบริการส่งมอบถึงบ้าน สอนบินส่วนตัว และดูแลเครื่องนาน 3 ปี">
+  <meta name="theme-color" content="#F3EEE5">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/trirong-600-normal-thai.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/anuphan-thai.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ไอคอนเส้นวาดเองชุดเดียวทั้งหน้า -->
+  <svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="icon-bag" viewBox="0 0 24 24"><path d="M5.5 8.5h13l1 11.5h-15l1-11.5Z"/><path d="M9 8.5V6.5a3 3 0 0 1 6 0v2"/></symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></symbol>
+    <symbol id="icon-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15"/><path d="M6 13l6 6 6-6"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v5.5M14 11v5.5"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">ข้ามไปที่เนื้อหาหลัก</a>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="เวหาเฮาส์ กลับขึ้นด้านบน">
+        <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <circle cx="20" cy="20" r="18.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M5 24.5h30" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M10.5 24.5a9.5 9.5 0 0 1 19 0Z" fill="var(--accent)"/>
+          <path d="M14 9.5l4 5M26 9.5l-4 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span class="brand__text"><span class="brand__th">เวหา</span><span class="brand__en" lang="en">Weha Aerial House</span></span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="เมนูหลัก">
+        <a href="#collection">คอลเลกชัน</a>
+        <a href="#technology">เทคโนโลยี</a>
+        <a href="#compare">เปรียบเทียบ</a>
+        <a href="#concierge">บริการ</a>
+        <a href="#faq">คำถาม</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn cart-btn" id="cart-open-btn" type="button" aria-label="เปิดตะกร้าสินค้า ยังไม่มีสินค้า" aria-haspopup="dialog" aria-controls="cart-drawer">
+          <svg class="icon" aria-hidden="true"><use href="#icon-bag"></use></svg>
+          <span class="cart-count" id="cart-count" aria-hidden="true">0</span>
+        </button>
+        <a href="#booking" class="btn btn--primary btn--sm header-cta">นัดชมส่วนตัว</a>
+        <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="mobile-menu">
+          <svg class="icon" aria-hidden="true"><use href="#icon-menu"></use></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ฮีโร่: แสงอาทิตย์ตกคู่กับตัวอักษรไทย -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <h1 class="hero-title" id="hero-title">
+            <span class="hero-title__line">ท้องฟ้า</span>
+            <span class="hero-title__line hero-title__line--indent">เป็นของคุณ<span class="title-dot" aria-hidden="true">.</span></span>
+          </h1>
+          <p class="hero-en" lang="en">The sky, privately kept.</p>
+          <p class="hero-lead">เวหาเฮาส์คัดโดรนส่วนตัวมาพอให้เลือกน้อยรุ่น แต่ทุกลำผ่านการปรับตั้งและทดสอบบินโดยช่างของเรา ก่อนส่งถึงมือคุณพร้อมบริการดูแลเหมือนของสะสมชิ้นสำคัญ</p>
+          <div class="hero-cta">
+            <a class="btn btn--primary" href="#collection">เลือกชมคอลเลกชัน <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
+            <a class="btn btn--ghost" href="#booking">นัดชมแบบตัวต่อตัว</a>
+          </div>
+          <ul class="hero-proof" aria-label="บริการของเรา">
+            <li>ส่งมอบถึงบ้านทั่วไทย</li>
+            <li>สอนบินจนมั่นใจ</li>
+            <li>ดูแลเครื่องนาน 3 ปี</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual">
+          <figure class="hero-figure">
+            <img src="assets/images/hero-sunset.jpg" alt="โดรนสีเข้มกำลังบินตัดกับแสงอาทิตย์ตกสีทอง" width="1600" height="2400" fetchpriority="high">
+          </figure>
+          <div class="telemetry" role="group" aria-label="ตัวอย่างข้อมูลเที่ยวบิน">
+            <p class="telemetry__head"><span class="pulse" aria-hidden="true"></span>ข้อมูลเที่ยวบิน<span class="telemetry__note">ตัวอย่าง</span></p>
+            <dl class="telemetry__grid">
+              <div><dt>ความสูง</dt><dd>90 <small>ม.</small></dd></div>
+              <div><dt>ความเร็ว</dt><dd>54 <small>กม./ชม.</small></dd></div>
+              <div><dt>เวลาบิน</dt><dd>48:12</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- แถบข้อความบริการเลื่อนต่อเนื่อง -->
+    <div class="ticker" aria-label="บริการของเวหาเฮาส์">
+      <div class="ticker__track">
+        <ul class="ticker__list">
+          <li>ส่งมอบถึงบ้านโดยทีมช่างของเรา</li>
+          <li>สอนบินส่วนตัวจนมั่นใจ</li>
+          <li>ปรับตั้งและทดสอบก่อนส่งทุกครั้ง</li>
+          <li>รับประกันศูนย์ไทย 3 ปี</li>
+          <li>ที่ปรึกษาส่วนตัวทุกวันทำการ</li>
+        </ul>
+        <ul class="ticker__list" aria-hidden="true">
+          <li>ส่งมอบถึงบ้านโดยทีมช่างของเรา</li>
+          <li>สอนบินส่วนตัวจนมั่นใจ</li>
+          <li>ปรับตั้งและทดสอบก่อนส่งทุกครั้ง</li>
+          <li>รับประกันศูนย์ไทย 3 ปี</li>
+          <li>ที่ปรึกษาส่วนตัวทุกวันทำการ</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- คอลเลกชัน: สินค้า 3 รุ่น สลับซ้ายขวา -->
+    <section class="section collection" id="collection" aria-labelledby="collection-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 class="display" id="collection-title">สามรุ่น<br>ที่ผ่านมือช่างเราแล้ว</h2>
+          <p class="section-intro">เราไม่ได้มีไว้ให้เลือกเยอะ แต่มีไว้ให้เลือกให้ตรงกับวิธีที่คุณอยากมองโลก ทุกรุ่นมาพร้อมกระเป๋า แบตเตอรี่สำรอง และการสอนบินส่วนตัว</p>
+        </div>
+
+        <div class="products">
+          <article class="product reveal" data-product="halcyon">
+            <div class="product-media">
+              <img src="assets/images/product-halcyon.jpg" alt="โดรนสีเทาเข้มลำตัวพับได้กำลังบินอยู่ท่ามกลางแสงไฟสีส้มอุ่น" width="1600" height="1042" loading="lazy">
+              <span class="media-tag">8K · 60 fps</span>
+            </div>
+            <div class="product-content">
+              <span class="product-tag">เรือธงของเวหา</span>
+              <h3 class="product-name"><span class="product-name__latin" lang="en">Halcyon H1</span><span class="product-name__th">เวหา ฮาล์ซิออน</span></h3>
+              <p class="product-desc">สำหรับคนที่ไม่อยากประนีประนอมกับภาพสุดท้าย เซ็นเซอร์ 1 นิ้วจับภาพ 8K/60 เฟรม ทรงตัวนิ่งแม้ลมทะเลตอนบ่าย และบินได้นานพอให้คุณเก็บทุกช่วงแสงของวัน</p>
+              <dl class="spec-grid">
+                <div><dt>กล้อง</dt><dd>8K/60 · 1 นิ้ว</dd></div>
+                <div><dt>บินนานสุด</dt><dd>48 นาที</dd></div>
+                <div><dt>ส่งสัญญาณ</dt><dd>ไกล 20 กม.</dd></div>
+                <div><dt>น้ำหนัก</dt><dd>720 กรัม</dd></div>
+              </dl>
+              <div class="price-row"><span class="price">฿189,900</span><span class="price-note">รวม VAT · ส่งมอบฟรี</span></div>
+              <div class="product-actions">
+                <button class="btn btn--primary" type="button" data-add="halcyon"><svg class="icon" aria-hidden="true"><use href="#icon-bag"></use></svg>เพิ่มลงตะกร้า</button>
+                <button class="btn btn--text" type="button" data-detail="halcyon">ดูสเปกเต็ม <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+              </div>
+            </div>
+          </article>
+
+          <article class="product reveal" data-product="atelier">
+            <div class="product-media">
+              <img src="assets/images/product-atelier.jpg" alt="โดรนตัวเครื่องสีเงินมุมมองจากด้านบนบนพื้นหลังสีขาวสะอาด" width="1600" height="1067" loading="lazy">
+              <span class="media-tag media-tag--ink">6K · 10-bit</span>
+            </div>
+            <div class="product-content">
+              <span class="product-tag">สำหรับนักเล่าเรื่อง</span>
+              <h3 class="product-name"><span class="product-name__latin" lang="en">Atelier A5</span><span class="product-name__th">เวหา อาเตอลิเยร์</span></h3>
+              <p class="product-desc">ออกแบบมาเพื่อคนทำงานภาพเคลื่อนไหวโดยเฉพาะ ถ่าย 6K/30 สี 10 บิต เก็บรายละเอียดในเงามืดได้ดี และรองรับการปรับโทนสีในขั้นตอนตัดต่อโดยไม่ต้องเริ่มจากศูนย์</p>
+              <dl class="spec-grid">
+                <div><dt>กล้อง</dt><dd>6K/30 · 10 บิต</dd></div>
+                <div><dt>เซ็นเซอร์</dt><dd>Micro Four Thirds</dd></div>
+                <div><dt>บินนานสุด</dt><dd>42 นาที</dd></div>
+                <div><dt>น้ำหนัก</dt><dd>895 กรัม</dd></div>
+              </dl>
+              <div class="price-row"><span class="price">฿124,900</span><span class="price-note">รวม VAT · ส่งมอบฟรี</span></div>
+              <div class="product-actions">
+                <button class="btn btn--primary" type="button" data-add="atelier"><svg class="icon" aria-hidden="true"><use href="#icon-bag"></use></svg>เพิ่มลงตะกร้า</button>
+                <button class="btn btn--text" type="button" data-detail="atelier">ดูสเปกเต็ม <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+              </div>
+            </div>
+          </article>
+
+          <article class="product reveal" data-product="nomad">
+            <div class="product-media">
+              <img src="assets/images/product-nomad.jpg" alt="โดรนพับได้ขนาดกระทัดรัดวางอยู่กลางพื้นหลังสีส้มสด" width="1200" height="1800" loading="lazy">
+              <span class="media-tag media-tag--ink">249 กรัม</span>
+            </div>
+            <div class="product-content">
+              <span class="product-tag">เบาเท่ากาแฟหนึ่งแก้ว</span>
+              <h3 class="product-name"><span class="product-name__latin" lang="en">Nomad N2</span><span class="product-name__th">เวหา โนแมด</span></h3>
+              <p class="product-desc">น้ำหนักเพียง 249 กรัม พับเก็บได้ในกระเป๋าแจ็กเก็ต ถ่าย 4K/60 พร้อมโหมดติดตามอัตโนมัติ สำหรับคนที่อยากมีโดรนติดตัวไปทุกที่โดยไม่ต้องแบกอะไรเพิ่ม</p>
+              <dl class="spec-grid">
+                <div><dt>กล้อง</dt><dd>4K/60 · 1/1.3 นิ้ว</dd></div>
+                <div><dt>บินนานสุด</dt><dd>34 นาที</dd></div>
+                <div><dt>ส่งสัญญาณ</dt><dd>ไกล 12 กม.</dd></div>
+                <div><dt>น้ำหนัก</dt><dd>249 กรัม</dd></div>
+              </dl>
+              <div class="price-row"><span class="price">฿54,900</span><span class="price-note">รวม VAT · ส่งมอบฟรี</span></div>
+              <div class="product-actions">
+                <button class="btn btn--primary" type="button" data-add="nomad"><svg class="icon" aria-hidden="true"><use href="#icon-bag"></use></svg>เพิ่มลงตะกร้า</button>
+                <button class="btn btn--text" type="button" data-detail="nomad">ดูสเปกเต็ม <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- เทคโนโลยี: แท็บสลับภาพและคำอธิบาย -->
+    <section class="section tech" id="technology" aria-labelledby="tech-title">
+      <div class="container">
+        <div class="section-head section-head--dark reveal">
+          <h2 class="display" id="tech-title">เทคโนโลยีที่คุณ<br>รู้สึกได้จากภาพสุดท้าย</h2>
+          <p class="section-intro">ไม่ต้องท่องสเปกให้ขึ้นใจ แค่กดดูสามสิ่งที่ลูกค้าของเราบอกว่าต่างที่สุดหลังได้ลองบินจริง</p>
+        </div>
+
+        <div class="tabs reveal">
+          <div class="tablist" role="tablist" aria-label="ความสามารถเด่นของโดรน">
+            <button class="tab" id="tab-film" type="button" role="tab" aria-selected="true" aria-controls="panel-film" tabindex="0">ภาพยนตร์</button>
+            <button class="tab" id="tab-canyon" type="button" role="tab" aria-selected="false" aria-controls="panel-canyon" tabindex="-1">บินในที่แคบ</button>
+            <button class="tab" id="tab-range" type="button" role="tab" aria-selected="false" aria-controls="panel-range" tabindex="-1">สัญญาณไกล</button>
+          </div>
+
+          <div class="tab-panel is-active" id="panel-film" role="tabpanel" aria-labelledby="tab-film" tabindex="0">
+            <figure class="tab-media">
+              <img src="assets/images/tech-cinema.jpg" alt="โดรนบินอยู่เบื้องหน้าภูเขาหิมะสีขาวสดใส" width="1600" height="1067" loading="lazy">
+            </figure>
+            <div class="tab-content">
+              <h3>ทุกเฟรมคุมโทนได้เหมือนห้องคัดสี</h3>
+              <p>ถ่าย 8K/60 และ 4K/120 สโลว์โมชัน สี 10 บิต เก็บไล่เฉดท้องฟ้าตอนเย็นไว้ได้ครบโดยไม่แตกเป็นขั้นบันได คุณจึงปรับสีในขั้นตอนตัดต่อได้อย่างใจ</p>
+              <dl class="stats">
+                <div><dt>ความละเอียด</dt><dd>8K/60</dd></div>
+                <div><dt>สโลว์โมชัน</dt><dd>4K/120</dd></div>
+                <div><dt>ความลึกสี</dt><dd>10-bit</dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="panel-canyon" role="tabpanel" aria-labelledby="tab-canyon" tabindex="0" hidden>
+            <figure class="tab-media">
+              <img src="assets/images/tech-canyon.jpg" alt="โดรนลำเล็กบินผ่านช่องแคบระหว่างหน้าผาหินทรายสีทอง" width="1200" height="1800" loading="lazy">
+            </figure>
+            <div class="tab-content">
+              <h3>รอบตัวมีเซ็นเซอร์ ไม่มีมุมอับ</h3>
+              <p>เซ็นเซอร์รอบทิศทางช่วยตรวจสิ่งกีดขวางและเบรกอัตโนมัติ บินผ่านหุบเขาหิน ใต้ต้นไม้ หรือภายในอาคารได้อย่างมั่นใจ แม้ในจุดที่สัญญาณดาวเทียมไม่ดี</p>
+              <dl class="stats">
+                <div><dt>เซ็นเซอร์</dt><dd>6 ทิศทาง</dd></div>
+                <div><dt>มุมมอง</dt><dd>360°</dd></div>
+                <div><dt>เบรกอัตโนมัติ</dt><dd>ทุกทิศ</dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="panel-range" role="tabpanel" aria-labelledby="tab-range" tabindex="0" hidden>
+            <figure class="tab-media">
+              <img src="assets/images/tech-range.jpg" alt="โดรนสีเข้มเอียงลำตัวบินอยู่เหนือสันเขาหิมะในสายหมอก" width="1200" height="1500" loading="lazy">
+            </figure>
+            <div class="tab-content">
+              <h3>ออกไปไกลได้เท่าที่ขอบฟ้ายังให้</h3>
+              <p>ระบบส่งสัญญาณสี่เสาถ่ายทอดภาพความละเอียด 1080p ได้ไกลถึง 20 กิโลเมตร และหากสัญญาณขาด เครื่องจะบินกลับจุดบินขึ้นอัตโนมัติตามเส้นทางที่บันทึกไว้</p>
+              <dl class="stats">
+                <div><dt>ระยะไกลสุด</dt><dd>20 กม.</dd></div>
+                <div><dt>คุณภาพภาพ</dt><dd>1080p/60</dd></div>
+                <div><dt>เสาสัญญาณ</dt><dd>4 เสา</dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+        <p class="tech-footnote">* ข้อมูลตัวอย่างจากรุ่นเรือธง Halcyon H1 เพื่อประกอบการออกแบบ</p>
+      </div>
+    </section>
+
+    <!-- ตารางเปรียบเทียบ -->
+    <section class="section compare" id="compare" aria-labelledby="compare-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 class="display" id="compare-title">เทียบให้เห็นชัด<br>ก่อนเลือกให้คนที่คุณรัก</h2>
+          <p class="section-intro">ทั้งสามรุ่นมาพร้อมการสอนบินส่วนตัวและประกัน 3 ปีเหมือนกัน ต่างกันที่น้ำหนัก กล้อง และบุคลิกเวลาอยู่บนท้องฟ้า</p>
+        </div>
+
+        <p class="table-hint">ปัดตารางไปทางซ้ายหรือขวาเพื่อดูครบทั้งสามรุ่น <span aria-hidden="true">→</span></p>
+        <div class="table-wrap reveal" role="region" aria-label="ตารางเปรียบเทียบโดรนทั้งสามรุ่น" tabindex="0">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col"><span class="sr-only">รายการเปรียบเทียบ</span></th>
+                <th scope="col">
+                  <span class="compare-table__name" lang="en">Halcyon H1</span>
+                  <span class="compare-table__th">เวหา ฮาล์ซิออน</span>
+                  <span class="compare-table__badge">เรือธง</span>
+                </th>
+                <th scope="col">
+                  <span class="compare-table__name" lang="en">Atelier A5</span>
+                  <span class="compare-table__th">เวหา อาเตอลิเยร์</span>
+                  <span class="compare-table__badge compare-table__badge--ghost" aria-hidden="true">เรือธง</span>
+                </th>
+                <th scope="col">
+                  <span class="compare-table__name" lang="en">Nomad N2</span>
+                  <span class="compare-table__th">เวหา โนแมด</span>
+                  <span class="compare-table__badge compare-table__badge--ghost" aria-hidden="true">เรือธง</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">ราคา</th><td><strong>฿189,900</strong></td><td><strong>฿124,900</strong></td><td><strong>฿54,900</strong></td></tr>
+              <tr><th scope="row">กล้อง</th><td>8K/60 · เซ็นเซอร์ 1 นิ้ว</td><td>6K/30 · Micro Four Thirds</td><td>4K/60 · 1/1.3 นิ้ว</td></tr>
+              <tr><th scope="row">บินนานสุด</th><td>48 นาที</td><td>42 นาที</td><td>34 นาที</td></tr>
+              <tr><th scope="row">ส่งสัญญาณไกลสุด</th><td>20 กิโลเมตร</td><td>15 กิโลเมตร</td><td>12 กิโลเมตร</td></tr>
+              <tr><th scope="row">น้ำหนัก</th><td>720 กรัม</td><td>895 กรัม</td><td>249 กรัม</td></tr>
+              <tr><th scope="row">กันฝุ่นและน้ำ</th><td>IP55</td><td>ไม่กันน้ำ</td><td>ไม่กันน้ำ</td></tr>
+              <tr><th scope="row">เหมาะกับ</th><td>งานภาพยนตร์และทริปไกล</td><td>นักเล่าเรื่องและงานตัดต่อ</td><td>พกพาทุกวันและมือใหม่</td></tr>
+              <tr class="compare-table__cta">
+                <th scope="row"><span class="sr-only">สั่งซื้อ</span></th>
+                <td><button class="btn btn--primary btn--sm" type="button" data-add="halcyon"><svg class="icon" aria-hidden="true"><use href="#icon-bag"></use></svg>เพิ่มลงตะกร้า</button></td>
+                <td><button class="btn btn--outline btn--sm" type="button" data-add="atelier"><svg class="icon" aria-hidden="true"><use href="#icon-bag"></use></svg>เพิ่มลงตะกร้า</button></td>
+                <td><button class="btn btn--outline btn--sm" type="button" data-add="nomad"><svg class="icon" aria-hidden="true"><use href="#icon-bag"></use></svg>เพิ่มลงตะกร้า</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- บริการดูแล: รูปซ้าย เนื้อหาขวา -->
+    <section class="section concierge" id="concierge" aria-labelledby="concierge-title">
+      <div class="container">
+        <div class="concierge-grid">
+          <div class="concierge-content reveal">
+            <h2 class="display" id="concierge-title">ซื้อเสร็จแล้ว<br>เราไม่ได้หายไปไหน</h2>
+            <p class="section-intro">ตั้งแต่ครั้งแรกที่ได้ลองบิน ไปจนถึงวันที่อยากเปลี่ยนรุ่นใหม่ ทีมช่างและที่ปรึกษาส่วนตัวของเวหาเฮาส์อยู่ข้างคุณเสมอ</p>
+            <ol class="steps">
+              <li class="step">
+                <span class="step__no" aria-hidden="true">01</span>
+                <div><h3>นัดหมายและทดลองบินจริง</h3><p>เลือกวันและเวลาที่สะดวก เรานำเครื่องที่คุณสนใจไปให้ลองบินที่สตูดิโอสุขุมวิทหรือสถานที่ที่คุณสะดวก ภายในกรุงเทพฯ และปริมณฑล</p></div>
+              </li>
+              <li class="step">
+                <span class="step__no" aria-hidden="true">02</span>
+                <div><h3>ส่งมอบพร้อมสอนบินถึงบ้าน</h3><p>ทีมช่างปรับตั้งใบพัด อัปเดตซอฟต์แวร์ และทดสอบบินก่อนส่งทุกครั้ง จากนั้นสอนบินให้คุณจนมั่นใจในวันส่งมอบ โดยไม่คิดค่าใช้จ่ายเพิ่ม</p></div>
+              </li>
+              <li class="step">
+                <span class="step__no" aria-hidden="true">03</span>
+                <div><h3>ดูแลต่อเนื่องนาน 3 ปี</h3><p>รับประกันศูนย์ไทย 3 ปี ตรวจเช็กสภาพฟรีปีละ 2 ครั้ง และมีที่ปรึกษาส่วนตัวคอยตอบคำถามเรื่องการบินและงานภาพทุกวันทำการ</p></div>
+              </li>
+            </ol>
+          </div>
+          <figure class="concierge-media reveal">
+            <img src="assets/images/concierge.jpg" alt="มือของช่างกำลังถือโดรนเพื่อตรวจสอบชุดกล้องและไม้กันสั่นอย่างใกล้ชิด" width="1400" height="933" loading="lazy">
+            <figcaption><span class="pulse" aria-hidden="true"></span>ทุกเครื่องผ่านการตรวจและทดสอบบินก่อนส่งมอบ</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- คำถามที่พบบ่อย -->
+    <section class="section faq" id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="faq-grid">
+          <div class="faq-intro reveal">
+            <h2 class="display" id="faq-title">คำถามที่ลูกค้า<br>ถามเราบ่อยที่สุด</h2>
+            <p class="section-intro">ยังสงสัยเรื่องอื่นอยู่ไหม ทีมที่ปรึกษายินดีตอบทุกคำถามก่อนคุณตัดสินใจ ไม่มีการขายดันหรือกดดันใด ๆ ทั้งสิ้น</p>
+            <a class="btn btn--primary" href="#booking">คุยกับที่ปรึกษา <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
+          </div>
+          <div class="faq-list reveal">
+            <details class="faq-item" open>
+              <summary>ไม่เคยบินโดรนมาก่อน จะบินเป็นไหม<span class="faq-item__icon" aria-hidden="true"><svg class="icon"><use href="#icon-chevron"></use></svg></span></summary>
+              <div class="faq-answer"><p>บินเป็นแน่นอน ทุกเครื่องมาพร้อมการสอนบินส่วนตัวจนคุณบินเองได้อย่างมั่นใจ เริ่มจากโหมดบินอัตโนมัติที่ขึ้นลงและบินกลับเองได้ก่อน แล้วค่อยฝึกบังคับมือกับทีมของเราโดยไม่มีค่าใช้จ่ายเพิ่มเติม</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>ต้องขึ้นทะเบียนหรือขออนุญาตบินไหม<span class="faq-item__icon" aria-hidden="true"><svg class="icon"><use href="#icon-chevron"></use></svg></span></summary>
+              <div class="faq-answer"><p>ขึ้นอยู่กับน้ำหนักของเครื่องและลักษณะการใช้งาน ก่อนส่งมอบ ทีมงานจะตรวจสอบว่าทุกเครื่องต้องขึ้นทะเบียนกับสำนักงานการบินพลเรือนแห่งประเทศไทย (CAAT) หรือไม่ และช่วยแนะนำขั้นตอนรวมถึงข้อปฏิบัติเมื่อบินในแต่ละพื้นที่ให้คุณครบถ้วน</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>สั่งแล้วใช้เวลาส่งมอบกี่วัน<span class="faq-item__icon" aria-hidden="true"><svg class="icon"><use href="#icon-chevron"></use></svg></span></summary>
+              <div class="faq-answer"><p>กรุงเทพฯ และปริมณฑล นัดรับเครื่องได้ภายใน 1–2 วันทำการ ส่วนต่างจังหวัดใช้เวลา 2–4 วันทำการ โดยทีมช่างจะนัดเวลาและส่งมอบด้วยมือพร้อมสอนบิน ไม่ได้ส่งผ่านขนส่งทั่วไป</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>ผ่อนชำระได้ไหม<span class="faq-item__icon" aria-hidden="true"><svg class="icon"><use href="#icon-chevron"></use></svg></span></summary>
+              <div class="faq-answer"><p>ได้ครับ เรารองรับการผ่อนผ่านบัตรเครดิตของธนาคารที่ร่วมรายการนานสูงสุด 12 เดือน และมีตัวเลือกเช่าซื้อสำหรับลูกค้าองค์กร สอบถามเงื่อนไขที่ตรงกับรุ่นที่สนใจได้ในขั้นตอนนัดชม</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>ถ้าเครื่องเสียหรือตกหล่น ต้องทำอย่างไร<span class="faq-item__icon" aria-hidden="true"><svg class="icon"><use href="#icon-chevron"></use></svg></span></summary>
+              <div class="faq-answer"><p>แจ้งทีมบริการลูกค้าภายใน 24 ชั่วโมงหลังเกิดเหตุได้ทุกวันทำการ เรามีเครื่องสำรองให้ยืมระหว่างซ่อมสำหรับรุ่น Halcyon H1 และจะประเมินค่าซ่อมให้ทราบก่อนเริ่มดำเนินการทุกครั้ง</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>การสั่งจองผ่านหน้านี้จริงจังแค่ไหน<span class="faq-item__icon" aria-hidden="true"><svg class="icon"><use href="#icon-chevron"></use></svg></span></summary>
+              <div class="faq-answer"><p>หน้านี้เป็นหน้าเว็บตัวอย่างสำหรับสาธิตการออกแบบ ตะกร้า คำสั่งจอง และการนัดชมจะถูกบันทึกไว้ในเบราว์เซอร์ของคุณเท่านั้น ยังไม่มีการส่งข้อมูลออกไปหรือเรียกเก็บเงินจริง</p></div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- นัดชม: พื้นส้มสด ฟอร์มการ์ดกระดาษ -->
+    <section class="section booking" id="booking" aria-labelledby="booking-title">
+      <div class="container">
+        <div class="booking-grid">
+          <div class="booking-copy reveal">
+            <h2 class="display" id="booking-title">ลองบิน<br>ก่อนตัดสินใจ</h2>
+            <p class="booking-lead">นัดชมส่วนตัว 45 นาที ทดลองบินกับรุ่นที่คุณสนใจแบบไม่มีข้อผูกมัด เราจะติดต่อกลับเพื่อยืนยันวันและเวลาอีกครั้ง</p>
+            <ul class="booking-points">
+              <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>ทดลองบินได้ทั้งสามรุ่น</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>มีที่ปรึกษาดูแลตลอดการนัด</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>ไม่มีการบังคับซื้อหรือมัดจำใด ๆ</li>
+            </ul>
+            <div class="booking-meta">
+              <p><span>เวลาทำการ</span>จันทร์–เสาร์ 10:00–19:00 น.</p>
+              <p><span>อีเมล</span>hello@weha.example <small>(ตัวอย่าง)</small></p>
+            </div>
+          </div>
+
+          <div class="booking-card reveal">
+            <form id="booking-form" class="form" novalidate>
+              <div class="form-row">
+                <div class="field">
+                  <label for="booking-name">ชื่อที่ให้เราเรียกคุณ</label>
+                  <input id="booking-name" name="name" type="text" autocomplete="name" placeholder="เช่น คุณมิ้นท์" aria-describedby="booking-name-error">
+                  <p class="field-error" id="booking-name-error"></p>
+                </div>
+                <div class="field">
+                  <label for="booking-phone">เบอร์โทรศัพท์</label>
+                  <input id="booking-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="08X-XXX-XXXX" aria-describedby="booking-phone-error">
+                  <p class="field-error" id="booking-phone-error"></p>
+                </div>
+              </div>
+              <div class="field">
+                <label for="booking-email">อีเมล</label>
+                <input id="booking-email" name="email" type="email" autocomplete="email" placeholder="name@email.com" aria-describedby="booking-email-error">
+                <p class="field-error" id="booking-email-error"></p>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="booking-model">รุ่นที่สนใจ</label>
+                  <div class="select-wrap">
+                    <select id="booking-model" name="model">
+                      <option value="">ยังไม่แน่ใจ อยากให้ช่วยแนะนำ</option>
+                      <option value="Halcyon H1">Halcyon H1 — เรือธง</option>
+                      <option value="Atelier A5">Atelier A5 — สายภาพยนตร์</option>
+                      <option value="Nomad N2">Nomad N2 — พกพาง่าย</option>
+                    </select>
+                    <svg class="icon" aria-hidden="true"><use href="#icon-chevron"></use></svg>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="booking-date">วันที่สะดวก</label>
+                  <input id="booking-date" name="date" type="date" aria-describedby="booking-date-error">
+                  <p class="field-error" id="booking-date-error"></p>
+                </div>
+              </div>
+              <fieldset class="field field--times" aria-describedby="booking-time-error">
+                <legend id="booking-time-label">ช่วงเวลาที่สะดวก</legend>
+                <div class="time-options">
+                  <label class="time-option"><input type="radio" name="time" value="09:00–12:00"><span>เช้า <small>09:00–12:00</small></span></label>
+                  <label class="time-option"><input type="radio" name="time" value="13:00–16:00"><span>บ่าย <small>13:00–16:00</small></span></label>
+                  <label class="time-option"><input type="radio" name="time" value="16:00–18:30"><span>เย็น <small>16:00–18:30</small></span></label>
+                </div>
+                <p class="field-error" id="booking-time-error"></p>
+              </fieldset>
+              <div class="field">
+                <label for="booking-format">รูปแบบการนัดชม</label>
+                <div class="select-wrap">
+                  <select id="booking-format" name="format">
+                    <option value="ที่สตูดิโอของเรา (สุขุมวิท)">ที่สตูดิโอของเรา (สุขุมวิท)</option>
+                    <option value="ให้ทีมไปทดลองบินที่บ้านคุณ (กรุงเทพฯ–ปริมณฑล)">ให้ทีมไปทดลองบินที่บ้านคุณ (กรุงเทพฯ–ปริมณฑล)</option>
+                  </select>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-chevron"></use></svg>
+                </div>
+              </div>
+              <button class="btn btn--primary btn--block btn--lg" type="submit">ส่งคำขอนัดชม <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+              <p class="form-note">ฟอร์มนี้เป็นเดโม ข้อมูลจะไม่ถูกส่งออกจากเบราว์เซอร์ของคุณ</p>
+            </form>
+
+            <div class="form-success" id="booking-success" hidden tabindex="-1">
+              <span class="success-mark" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
+              <h3 id="booking-success-title">บันทึกคำขอนัดชมตัวอย่างแล้ว</h3>
+              <p>ขอบคุณครับ <strong id="booking-success-name"></strong> นี่คือข้อมูลการนัดหมายของคุณ</p>
+              <dl class="success-recap" id="booking-recap"></dl>
+              <p class="form-note">เลขอ้างอิง <strong id="booking-ref"></strong> · เดโมนี้ไม่ได้ส่งข้อมูลถึงทีมงานจริง</p>
+              <button class="btn btn--primary" type="button" id="booking-again">นัดหมายอีกครั้ง</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ฟุตเตอร์ -->
+  <footer class="site-footer">
+    <div class="container footer-top">
+      <div class="footer-brand">
+        <a class="brand brand--light" href="#top" aria-label="เวหาเฮาส์ กลับขึ้นด้านบน">
+          <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+            <circle cx="20" cy="20" r="18.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M5 24.5h30" fill="none" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M10.5 24.5a9.5 9.5 0 0 1 19 0Z" fill="var(--accent-glow)"/>
+            <path d="M14 9.5l4 5M26 9.5l-4 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <span class="brand__text"><span class="brand__th">เวหา</span><span class="brand__en" lang="en">Weha Aerial House</span></span>
+        </a>
+        <p class="footer-tagline">โดรนคัดสรรพร้อมบริการดูแลอย่างพิถีพิถันจากกรุงเทพฯ ส่งมอบด้วยมือถึงบ้านคุณทั่วประเทศ</p>
+      </div>
+
+      <nav class="footer-nav" aria-label="ลิงก์ในเว็บ">
+        <h2 class="footer-heading">เลือกดูต่อ</h2>
+        <a href="#collection">คอลเลกชันโดรน</a>
+        <a href="#technology">เทคโนโลยี</a>
+        <a href="#compare">ตารางเปรียบเทียบ</a>
+        <a href="#concierge">บริการหลังการขาย</a>
+        <a href="#faq">คำถามที่พบบ่อย</a>
+        <a href="#booking">นัดชมส่วนตัว</a>
+      </nav>
+
+      <div class="footer-news">
+        <h2 class="footer-heading">จดหมายจากเวหา</h2>
+        <p>ข่าวคอลเลกชันใหม่และทริปบินทดสอบเดือนละหนึ่งฉบับ อ่านเพลิน ไม่มีสแปม</p>
+        <form class="news-form" id="newsletter-form" novalidate>
+          <label class="sr-only" for="newsletter-email">อีเมลสำหรับรับจดหมายข่าว</label>
+          <input id="newsletter-email" name="email" type="email" autocomplete="email" placeholder="อีเมลของคุณ" aria-describedby="newsletter-msg">
+          <button class="btn btn--accent btn--sm" type="submit">สมัคร</button>
+        </form>
+        <p class="news-msg" id="newsletter-msg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>© 2569 เวหาเฮาส์ — แบรนด์สมมติสำหรับหน้าเว็บตัวอย่าง ราคา สเปก และเงื่อนไขบริการทั้งหมดเป็นข้อมูลประกอบการออกแบบ ไม่ใช่ข้อเสนอขายจริง</p>
+      <p>ภาพประกอบจาก Pexels · ฟอนต์ Trirong และ Anuphan (OFL) · ฟอร์มและตะกร้าทำงานในเบราว์เซอร์ของคุณเท่านั้น</p>
+    </div>
+  </footer>
+
+  <!-- เมนูมือถือ -->
+  <div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="เมนูหลัก" hidden>
+    <div class="mobile-menu__top">
+      <a class="brand" href="#top" data-close-menu aria-label="เวหาเฮาส์ กลับขึ้นด้านบน">
+        <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <circle cx="20" cy="20" r="18.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M5 24.5h30" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M10.5 24.5a9.5 9.5 0 0 1 19 0Z" fill="var(--accent)"/>
+          <path d="M14 9.5l4 5M26 9.5l-4 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span class="brand__text"><span class="brand__th">เวหา</span><span class="brand__en" lang="en">Weha Aerial House</span></span>
+      </a>
+      <button class="icon-btn" id="menu-close-btn" type="button" aria-label="ปิดเมนู"><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button>
+    </div>
+    <nav class="mobile-nav" aria-label="เมนูหลักบนมือถือ">
+      <a href="#collection" data-close-menu>คอลเลกชัน</a>
+      <a href="#technology" data-close-menu>เทคโนโลยี</a>
+      <a href="#compare" data-close-menu>เปรียบเทียบ</a>
+      <a href="#concierge" data-close-menu>บริการ</a>
+      <a href="#faq" data-close-menu>คำถาม</a>
+    </nav>
+    <div class="mobile-menu__foot">
+      <a href="#booking" class="btn btn--primary btn--block btn--lg" data-close-menu>นัดชมส่วนตัว <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
+      <p>จันทร์–เสาร์ 10:00–19:00 น. · hello@weha.example (ตัวอย่าง)</p>
+    </div>
+  </div>
+
+  <!-- ตะกร้าสินค้า -->
+  <div class="overlay drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden>
+    <div class="overlay__scrim" data-close-overlay></div>
+    <aside class="drawer__panel" role="document">
+      <header class="drawer__head">
+        <h2 id="cart-title">ตะกร้าของคุณ <span class="drawer__count" id="cart-drawer-count">0 ชิ้น</span></h2>
+        <button class="icon-btn" id="cart-close-btn" type="button" aria-label="ปิดตะกร้า"><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button>
+      </header>
+      <div class="drawer__body" id="cart-body"></div>
+      <footer class="drawer__foot" id="cart-foot">
+        <dl class="cart-totals">
+          <div><dt>ราคาสินค้า</dt><dd id="cart-subtotal">฿0</dd></div>
+          <div><dt>จัดส่งและสอนบินถึงบ้าน</dt><dd>ฟรี</dd></div>
+          <div class="cart-totals__total"><dt>ยอดรวม</dt><dd id="cart-total">฿0</dd></div>
+        </dl>
+        <p class="drawer__note">ยังไม่มีการตัดเงินในขั้นตอนนี้ ทีมที่ปรึกษาจะติดต่อเพื่อยืนยันรายการและช่องทางชำระเงิน</p>
+        <button class="btn btn--primary btn--block btn--lg" id="checkout-btn" type="button">ดำเนินการสั่งจอง <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+      </footer>
+    </aside>
+  </div>
+
+  <!-- สเปกสินค้าแบบละเอียด -->
+  <div class="overlay modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title" hidden>
+    <div class="overlay__scrim" data-close-overlay></div>
+    <div class="modal__panel modal__panel--product" role="document">
+      <button class="modal__close icon-btn" type="button" data-close-overlay aria-label="ปิดรายละเอียดสินค้า"><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button>
+      <div id="product-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ยืนยันคำสั่งจอง (เดโม) -->
+  <div class="overlay modal" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title" hidden>
+    <div class="overlay__scrim" data-close-overlay></div>
+    <div class="modal__panel modal__panel--checkout" role="document">
+      <button class="modal__close icon-btn" type="button" data-close-overlay aria-label="ปิดหน้าต่างยืนยันคำสั่งจอง"><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button>
+      <div id="checkout-content">
+        <h2 class="modal__title" id="checkout-title">ยืนยันคำสั่งจอง</h2>
+        <p class="modal__subtitle">ตรวจสอบรายการ แล้วกรอกข้อมูลสำหรับจัดส่งและนัดสอนบิน</p>
+        <div class="checkout-summary" id="checkout-summary"></div>
+        <form id="checkout-form" class="form" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label for="co-name">ชื่อ-นามสกุล</label>
+              <input id="co-name" name="name" type="text" autocomplete="name" placeholder="เช่น มิ้นท์ สุขใจ" aria-describedby="co-name-error">
+              <p class="field-error" id="co-name-error"></p>
+            </div>
+            <div class="field">
+              <label for="co-phone">เบอร์โทรศัพท์</label>
+              <input id="co-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="08X-XXX-XXXX" aria-describedby="co-phone-error">
+              <p class="field-error" id="co-phone-error"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="co-email">อีเมล</label>
+            <input id="co-email" name="email" type="email" autocomplete="email" placeholder="name@email.com" aria-describedby="co-email-error">
+            <p class="field-error" id="co-email-error"></p>
+          </div>
+          <div class="field">
+            <label for="co-address">ที่อยู่สำหรับส่งมอบ</label>
+            <textarea id="co-address" name="address" rows="3" autocomplete="street-address" placeholder="บ้านเลขที่ ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์" aria-describedby="co-address-error"></textarea>
+            <p class="field-error" id="co-address-error"></p>
+          </div>
+          <button class="btn btn--primary btn--block btn--lg" type="submit">ยืนยันคำสั่งจอง (เดโม) <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+          <p class="form-note">เดโม: ไม่มีการตัดเงินหรือจัดส่งจริง ข้อมูลอยู่ในเบราว์เซอร์ของคุณเท่านั้น</p>
+        </form>
+      </div>
+
+      <div class="form-success" id="checkout-success" hidden tabindex="-1">
+        <span class="success-mark" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
+        <h3 id="checkout-success-title">บันทึกคำสั่งจองตัวอย่างแล้ว</h3>
+        <p>เลขอ้างอิง <strong id="order-ref"></strong> นี่คือสรุปรายการของคุณ</p>
+        <dl class="success-recap" id="order-recap"></dl>
+        <p class="form-note">เดโม: ไม่มีการตัดเงินหรือจัดส่งจริง และไม่มีข้อมูลถูกส่งออกจากเบราว์เซอร์นี้</p>
+        <button class="btn btn--primary" type="button" id="order-done">เรียบร้อย ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
