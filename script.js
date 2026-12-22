@@ -136,10 +136,9 @@
   /* ทำความสะอาดรายการจาก storage: รับทั้งรูปเดิม {id,qty} และรายการจัดสเปก {id,qty,config} แล้วคืน null ถ้าไม่ผ่าน allowlist */
   function normalizeStoredLine(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { return null; }
-    if (!isKnownProductId(raw.id)) { return null; }
-    var qtyNumber = Number(raw.qty);
-    if (!Number.isFinite(qtyNumber) || qtyNumber < 1) { return null; }
-    var qty = Math.min(MAX_QTY, Math.floor(qtyNumber));
+    if (!Object.prototype.hasOwnProperty.call(raw, 'id') || !isKnownProductId(raw.id)) { return null; }
+    if (typeof raw.qty !== 'number' || !Number.isFinite(raw.qty) || raw.qty < 1) { return null; }
+    var qty = Math.min(MAX_QTY, Math.floor(raw.qty));
     if (!Object.prototype.hasOwnProperty.call(raw, 'config') || raw.config === undefined) {
       return { id: raw.id, qty: qty };
     }
@@ -155,7 +154,7 @@
       var parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) { return []; }
       var merged = [];
-      var indexByKey = {};
+      var indexByKey = Object.create(null);
       parsed.forEach(function (rawLine) {
         var line = normalizeStoredLine(rawLine);
         if (!line) { return; }
@@ -186,6 +185,14 @@
   var cartOpenBtn = $('#cart-open-btn');
   var cartBody = $('#cart-body');
   var cartFoot = $('#cart-foot');
+  var cartLive = $('#cart-live');
+
+  /* ประกาศข้อความจำนวน/ยอดรวมผ่าน live region คงที่ในตะกร้าโดยไม่ถูกวาดใหม่ตอน renderCart */
+  function announceCart(message) {
+    if (!cartLive) { return; }
+    cartLive.textContent = '';
+    window.setTimeout(function () { cartLive.textContent = message; }, 30);
+  }
 
   /* สร้างไอคอน SVG จาก symbol ในหน้าเว็บด้วย DOM API สำหรับปุ่มที่สร้างใหม่ในตะกร้า */
   function createCartIcon(name) {
@@ -261,7 +268,7 @@
       var emptyTitle = document.createElement('h3');
       emptyTitle.textContent = 'ยังไม่มีโดรนในตะกร้า';
       var emptyText = document.createElement('p');
-      emptyText.textContent = 'เลือกดูคอลเลกชัน แล้วเพิ่มรุ่นที่ถูกใจไว้ที่นี่ เราจะเก็บรายการให้คุณเอง';
+      emptyText.textContent = 'เลือกดูคอลเลกชัน แล้วเพิ่มรุ่นที่ถูกใจไว้ที่นี่ ระบบจะเก็บรายการไว้ในเบราว์เซอร์ของคุณเอง';
       var emptyCta = document.createElement('button');
       emptyCta.className = 'btn btn--primary';
       emptyCta.type = 'button';
@@ -349,7 +356,6 @@
 
       var qtyVal = document.createElement('span');
       qtyVal.className = 'qty__val';
-      qtyVal.setAttribute('aria-live', 'polite');
       qtyVal.textContent = String(line.qty);
 
       var plus = document.createElement('button');
@@ -444,12 +450,16 @@
     line.qty = Math.min(MAX_QTY, Math.max(1, line.qty + delta));
     saveCart();
     renderCart();
+    var spokenName = cartLineAccessibleName(line);
+    announceCart((delta > 0 ? 'เพิ่มจำนวน ' : 'ลดจำนวน ') + spokenName + ' เป็น ' + line.qty + ' ชิ้น ยอดรวม ' + baht(cartTotal()) + ' บาท');
     var itemEl = findCartItemEl(key);
     if (!itemEl) { return; }
     var target = itemEl.querySelector('[data-qty="' + (delta < 0 ? '-1' : '1') + '"]');
     if (!target || target.disabled) {
       target = itemEl.querySelector('[data-qty="' + (delta < 0 ? '1' : '-1') + '"]');
     }
+    if (!target || target.disabled) { target = itemEl.querySelector('[data-remove]'); }
+    if (!target || target.disabled) { target = $('#cart-close-btn'); }
     if (target && !target.disabled) { target.focus({ preventScroll: true }); }
   }
 
@@ -457,9 +467,10 @@
   function removeFromCart(key) {
     var index = cart.findIndex(function (line) { return cartLineKey(line) === key; });
     if (index < 0) { return; }
-    cart.splice(index, 1);
+    var removed = cart.splice(index, 1)[0];
     saveCart();
     renderCart();
+    announceCart('ลบ ' + cartLineAccessibleName(removed) + ' ออกจากตะกร้าแล้ว ' + (cart.length ? 'ยอดรวม ' + baht(cartTotal()) + ' บาท' : 'ขณะนี้ตะกร้าว่างแล้ว'));
     var items = $$('.cart-item', cartBody);
     if (items.length) {
       var nextItem = items[Math.min(index, items.length - 1)];
@@ -492,7 +503,7 @@
     document.body.classList.add('no-scroll');
     window.requestAnimationFrame(function () {
       overlay.classList.add('is-open');
-      var focusTarget = $('.drawer__head [data-close-overlay]', overlay) || $('.modal__close', overlay) || $(FOCUSABLE, overlay) || overlay;
+      var focusTarget = $('#cart-close-btn', overlay) || $('.modal__close', overlay) || $(FOCUSABLE, overlay) || overlay;
       if (focusTarget && focusTarget.focus) { focusTarget.focus({ preventScroll: true }); }
     });
   }
@@ -530,6 +541,19 @@
     menuBtn.setAttribute('aria-expanded', 'false');
     if (!activeOverlay) { document.body.classList.remove('no-scroll'); }
     if (restoreFocus !== false && menuReturnFocus) { menuReturnFocus.focus({ preventScroll: true }); }
+  }
+
+  /* ปิดเมนูมือถือแล้วพาไปยังส่วนเป้าหมาย: โฟกัส section ปลายทาง (เติม tabindex=-1 ถ้ายังไม่มี) เลื่อนตาม reduced motion และอัปเดต hash */
+  function goToMenuTarget(link) {
+    var href = link.getAttribute('href') || '';
+    var target = href.charAt(0) === '#' && href.length > 1 ? document.getElementById(href.slice(1)) : null;
+    if (!target) { closeMobileMenu(); return false; }
+    closeMobileMenu(false);
+    if (!target.hasAttribute('tabindex')) { target.setAttribute('tabindex', '-1'); }
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    try { window.history.pushState(null, '', '#' + target.id); } catch (error) { /* ถ้าเปลี่ยน hash ไม่ได้ก็ยังเลื่อนและโฟกัสเป้าหมายได้ */ }
+    return true;
   }
 
   /* ---------- หน้าต่างสเปกสินค้า ---------- */
@@ -655,46 +679,89 @@
     input.setAttribute('aria-invalid', message ? 'true' : 'false');
   }
 
-  /* ตรวจว่าชื่อที่กรอกมีตัวอักษรอย่างน้อยสองตัว */
-  function isValidName(value) { return value.trim().length >= 2; }
+  /* ตรวจว่าชื่อที่กรอกมีตัวอักษรอย่างน้อยสองตัว และไม่ใช่แท็กมาร์กอัปหรืออักขระควบคุม (รับชื่อไทย/อังกฤษและเครื่องหมายวรรคตอนปกติ) */
+  function isValidName(value) {
+    if (typeof value !== 'string') { return false; }
+    var trimmed = value.trim();
+    if (trimmed.length < 2) { return false; }
+    if (/[<>]/.test(trimmed)) { return false; }
+    if (/[\u0000-\u001F\u007F-\u009F]/.test(trimmed)) { return false; }
+    return true;
+  }
 
-  /* ตรวจเบอร์โทรศัพท์ไทย: ตัวเลข 9–10 หลักและขึ้นต้นด้วย 0 */
+  /* ตรวจเบอร์โทรศัพท์ไทย: อนุญาตเฉพาะตัวเลข ช่องว่าง - ( ) และ + นำหน้าได้ อักขระอื่นถูกปฏิเสธทันที แล้วจึงเช็กตัวเลข 9–10 หลักขึ้นต้นด้วย 0 */
   function isValidPhone(value) {
-    var digits = value.replace(/[^0-9]/g, '');
+    if (typeof value !== 'string') { return false; }
+    var trimmed = value.trim();
+    if (!trimmed || !/^\+?[0-9()\- ]+$/.test(trimmed)) { return false; }
+    var digits = trimmed.replace(/[^0-9]/g, '');
     return /^0[0-9]{8,9}$/.test(digits);
   }
 
-  /* ตรวจรูปแบบอีเมลแบบพื้นฐานที่เพียงพอต่อการใช้งานฟอร์ม */
-  function isValidEmail(value) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim()); }
+  /* ตรวจรูปแบบอีเมลด้วย allowlist ที่ไม่ยอมให้มีช่องว่าง อักขระ HTML เครื่องหมายคำพูด แบ็กทิก หรืออักขระควบคุม */
+  function isValidEmail(value) {
+    if (typeof value !== 'string') { return false; }
+    var trimmed = value.trim();
+    if (!trimmed || trimmed.length > 254) { return false; }
+    return /^[A-Za-z0-9]+(?:[._%+-][A-Za-z0-9]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/.test(trimmed);
+  }
 
-  /* ตรวจว่าวันที่ที่เลือกไม่ใช่ปีอธิกสุรทินผิดหรือวันที่ผ่านมาแล้ว */
-  function isValidBookingDate(value) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) { return false; }
+  /* แปลงข้อความวันที่ YYYY-MM-DD เป็น Date หลังตรวจ round-trip ปี/เดือน/วันตรงกับค่าที่กรอก คืน null ถ้าวันที่เกินจริงหรือรูปแบบผิด */
+  function parseBookingDate(value) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) { return null; }
     var parts = value.split('-');
-    var chosen = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    if (Number.isNaN(chosen.getTime())) { return false; }
+    var year = Number(parts[0]);
+    var month = Number(parts[1]);
+    var day = Number(parts[2]);
+    var chosen = new Date(year, month - 1, day);
+    if (Number.isNaN(chosen.getTime())) { return null; }
+    if (chosen.getFullYear() !== year || chosen.getMonth() !== month - 1 || chosen.getDate() !== day) { return null; }
+    return chosen;
+  }
+
+  /* ตรวจว่าวันที่ที่เลือกเป็นวันจริง ไม่ผ่านมาแล้ว และไม่ใช่วันอาทิตย์ (นัดชมจันทร์–เสาร์) */
+  function isValidBookingDate(value) {
+    var chosen = parseBookingDate(value);
+    if (!chosen) { return false; }
     var today = new Date();
     today.setHours(0, 0, 0, 0);
-    return chosen >= today;
+    if (chosen < today) { return false; }
+    return chosen.getDay() !== 0;
+  }
+
+  /* คืนข้อความผิดพลาดรายช่องของวันที่นัดชม หรือคืนข้อความว่างถ้าวันที่ใช้ได้ */
+  function bookingDateMessage(value) {
+    if (!value) { return 'กรุณาเลือกวันที่สะดวก'; }
+    var chosen = parseBookingDate(value);
+    if (!chosen) { return 'วันที่ไม่ถูกต้อง กรุณาเลือกวันใหม่จากปฏิทิน'; }
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (chosen < today) { return 'วันที่ต้องเป็นวันนี้หรือหลังจากนี้'; }
+    if (chosen.getDay() === 0) { return 'นัดชมได้เฉพาะวันจันทร์–เสาร์ ไม่รวมวันอาทิตย์ กรุณาเลือกวันอื่น'; }
+    return '';
+  }
+
+  /* ล้างคำเตือนของช่องที่แก้ไขทันที ทั้งเหตุการณ์ input และ change (รวมตัวเลือกเวลา) */
+  function clearFieldErrorOnEdit(target) {
+    if (!target) { return; }
+    if (target.name === 'time') {
+      var timeError = document.getElementById('booking-time-error');
+      if (timeError && timeError.textContent) {
+        timeError.textContent = '';
+        timeError.closest('.field').classList.remove('is-invalid');
+      }
+      return;
+    }
+    if (target.id) {
+      var errorEl = document.getElementById(target.id + '-error');
+      if (errorEl && errorEl.textContent) { setFieldError(target, ''); }
+    }
   }
 
   /* ล้างคำเตือนของช่องที่ผู้ใช้เพิ่งแก้ไขทันทีที่เริ่มพิมพ์ใหม่ */
   function bindLiveValidation(form) {
-    form.addEventListener('input', function (event) {
-      var target = event.target;
-      if (target.name === 'time') {
-        var timeError = document.getElementById('booking-time-error');
-        if (timeError) {
-          timeError.textContent = '';
-          timeError.closest('.field').classList.remove('is-invalid');
-        }
-        return;
-      }
-      if (target.id) {
-        var errorEl = document.getElementById(target.id + '-error');
-        if (errorEl && errorEl.textContent) { setFieldError(target, ''); }
-      }
-    });
+    form.addEventListener('input', function (event) { clearFieldErrorOnEdit(event.target); });
+    form.addEventListener('change', function (event) { clearFieldErrorOnEdit(event.target); });
   }
 
   /* ตรวจฟอร์มนัดชมทั้งหมด ทีละช่อง และคืนค่าความถูกต้องพร้อมโฟกัสช่องแรกที่ผิด */
@@ -707,11 +774,12 @@
     var timeInputs = $$('input[name="time"]', $('#booking-form'));
     var firstInvalid = null;
 
+    var dateMessage = bookingDateMessage(date.value);
     var checks = [
-      [name, isValidName(name.value), 'กรุณากรอกชื่อที่ให้เราเรียกคุณ (อย่างน้อย 2 ตัวอักษร)'],
-      [phone, isValidPhone(phone.value), 'กรุณากรอกเบอร์โทรศัพท์เป็นตัวเลข 9–10 หลัก ขึ้นต้นด้วย 0'],
+      [name, isValidName(name.value), 'กรุณากรอกชื่อที่ให้เราเรียกคุณ (อย่างน้อย 2 ตัวอักษร และไม่มีอักขระพิเศษอย่าง < หรือ >)'],
+      [phone, isValidPhone(phone.value), 'กรุณากรอกเบอร์โทรศัพท์เป็นตัวเลข 9–10 หลัก ขึ้นต้นด้วย 0 ใช้ได้เฉพาะตัวเลข ช่องว่าง - ( ) และ + นำหน้า'],
       [email, isValidEmail(email.value), 'อีเมลยังไม่ถูกต้อง ลองตรวจอีกครั้ง เช่น name@email.com'],
-      [date, date.value ? isValidBookingDate(date.value) : false, date.value ? 'วันที่ต้องเป็นวันนี้หรือหลังจากนี้' : 'กรุณาเลือกวันที่สะดวก']
+      [date, !dateMessage, dateMessage]
     ];
 
     checks.forEach(function (check) {
@@ -742,8 +810,8 @@
     var firstInvalid = null;
 
     var checks = [
-      [name, isValidName(name.value), 'กรุณากรอกชื่อ-นามสกุล'],
-      [phone, isValidPhone(phone.value), 'กรุณากรอกเบอร์โทรศัพท์เป็นตัวเลข 9–10 หลัก ขึ้นต้นด้วย 0'],
+      [name, isValidName(name.value), 'กรุณากรอกชื่อ-นามสกุล (อย่างน้อย 2 ตัวอักษร และไม่มีอักขระพิเศษอย่าง < หรือ >)'],
+      [phone, isValidPhone(phone.value), 'กรุณากรอกเบอร์โทรศัพท์เป็นตัวเลข 9–10 หลัก ขึ้นต้นด้วย 0 ใช้ได้เฉพาะตัวเลข ช่องว่าง - ( ) และ + นำหน้า'],
       [email, isValidEmail(email.value), 'อีเมลยังไม่ถูกต้อง ลองตรวจอีกครั้ง เช่น name@email.com'],
       [address, address.value.trim().length >= 10, 'กรุณากรอกที่อยู่สำหรับจัดส่งให้ละเอียดขึ้น เช่น บ้านเลขที่ ถนน เขต และจังหวัด']
     ];
@@ -880,6 +948,28 @@
     });
   }
 
+  /* ---------- แถบข้อความบริการเลื่อน: ปุ่มหยุด/เล่นจริง ---------- */
+
+  /* ผูกปุ่มหยุด/เล่นของ ticker: สลับคลาส is-paused, aria-pressed, ชื่อ accessible และข้อความไทยตามสถานะ */
+  function initTicker() {
+    var ticker = $('.ticker');
+    var toggle = $('#ticker-toggle');
+    var label = $('#ticker-toggle-label');
+    if (!ticker || !toggle) { return; }
+    var paused = false;
+    function syncTicker() {
+      ticker.classList.toggle('is-paused', paused);
+      toggle.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      toggle.setAttribute('aria-label', paused ? 'เล่นข้อความบริการเลื่อนต่อ' : 'หยุดข้อความบริการเลื่อน');
+      if (label) { label.textContent = paused ? 'เล่นต่อ' : 'หยุด'; }
+    }
+    toggle.addEventListener('click', function () {
+      paused = !paused;
+      syncTicker();
+    });
+    syncTicker();
+  }
+
   /* ---------- การนัดชม ---------- */
 
   /* เตรียมฟอร์มนัดชม: กำหนดวันขั้นต่ำเป็นวันนี้ ตรวจข้อมูล และแสดงสรุปเมื่อสำเร็จ */
@@ -910,11 +1000,21 @@
         ['วันที่สะดวก', formatThaiDate(dateValue)],
         ['ช่วงเวลา', time + ' น.'],
         ['รูปแบบ', format],
-        ['ติดต่อกลับ', phone + ' · ' + email]
+        ['ช่องทางติดต่อ', phone + ' · ' + email]
       ];
-      $('#booking-recap').innerHTML = rows.map(function (row) {
-        return '<div><dt>' + row[0] + '</dt><dd>' + row[1] + '</dd></div>';
-      }).join('');
+      /* สร้าง recap นัดชมด้วย createElement + textContent ทุกแถว ไม่ต่อสตริง HTML จากค่าที่ผู้ใช้กรอกหรือค่าจาก select */
+      var bookingRecap = $('#booking-recap');
+      bookingRecap.replaceChildren();
+      rows.forEach(function (row) {
+        var rowEl = document.createElement('div');
+        var term = document.createElement('dt');
+        var detail = document.createElement('dd');
+        term.textContent = row[0];
+        detail.textContent = row[1];
+        rowEl.appendChild(term);
+        rowEl.appendChild(detail);
+        bookingRecap.appendChild(rowEl);
+      });
       form.hidden = true;
       success.hidden = false;
       success.focus({ preventScroll: true });
@@ -1001,7 +1101,7 @@
 
       var closeMenuLink = target.closest('[data-close-menu]');
       if (closeMenuLink) {
-        closeMobileMenu(false);
+        if (goToMenuTarget(closeMenuLink)) { event.preventDefault(); }
       }
     });
 
@@ -1035,8 +1135,8 @@
       var rows = [
         ['รายการ', itemText],
         ['ยอดรวม', totalText],
-        ['ผู้สั่งจอง', name],
-        ['ติดต่อกลับ', phone + ' · ' + email]
+        ['ผู้กรอกข้อมูล', name],
+        ['ช่องทางติดต่อ', phone + ' · ' + email]
       ];
       var recap = $('#order-recap');
       recap.replaceChildren();
@@ -1104,6 +1204,7 @@
     initFaq();
     initReveal();
     initNewsletter();
+    initTicker();
     initBooking();
 
     var header = $('#site-header');

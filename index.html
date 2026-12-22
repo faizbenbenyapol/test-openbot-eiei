@@ -16,7 +16,8 @@
   <svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
     <symbol id="icon-bag" viewBox="0 0 24 24"><path d="M5.5 8.5h13l1 11.5h-15l1-11.5Z"/><path d="M9 8.5V6.5a3 3 0 0 1 6 0v2"/></symbol>
     <symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></symbol>
-    <symbol id="icon-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15"/><path d="M6 13l6 6 6-6"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M9 5.5v13M15 5.5v13"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="M8.5 5.5v13l10.5-6.5-10.5-6.5Z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
@@ -113,7 +114,7 @@
       </div>
     </section>
 
-    <!-- แถบข้อความบริการเลื่อนต่อเนื่อง -->
+    <!-- แถบข้อความบริการเลื่อนต่อเนื่อง พร้อมปุ่มหยุด/เล่นสำหรับทุกอุปกรณ์ -->
     <div class="ticker" aria-label="บริการของเวหาเฮาส์">
       <div class="ticker__track">
         <ul class="ticker__list">
@@ -131,6 +132,11 @@
           <li>ที่ปรึกษาส่วนตัวทุกวันทำการ</li>
         </ul>
       </div>
+      <button class="ticker__toggle" id="ticker-toggle" type="button" aria-pressed="false" aria-label="หยุดข้อความบริการเลื่อน">
+        <svg class="icon ticker__icon ticker__icon--pause" aria-hidden="true"><use href="#icon-pause"></use></svg>
+        <svg class="icon ticker__icon ticker__icon--play" aria-hidden="true"><use href="#icon-play"></use></svg>
+        <span id="ticker-toggle-label">หยุด</span>
+      </button>
     </div>
 
     <!-- คอลเลกชัน: สินค้า 3 รุ่น สลับซ้ายขวา -->
@@ -192,7 +198,7 @@
 
           <article class="product reveal" data-product="nomad">
             <div class="product-media">
-              <img src="assets/images/product-nomad.jpg" alt="โดรนพับได้ขนาดกระทัดรัดวางอยู่กลางพื้นหลังสีส้มสด" width="1200" height="1800" loading="lazy">
+              <img src="assets/images/product-nomad.jpg" alt="โดรนพับได้ขนาดกะทัดรัดวางอยู่กลางพื้นหลังสีส้มสด" width="1200" height="1800" loading="lazy">
               <span class="media-tag media-tag--ink">249 กรัม</span>
             </div>
             <div class="product-content">
@@ -636,8 +642,8 @@
         <div class="faq-grid">
           <div class="faq-intro reveal">
             <h2 class="display" id="faq-title">คำถามที่ลูกค้า<br>ถามเราบ่อยที่สุด</h2>
-            <p class="section-intro">ยังสงสัยเรื่องอื่นอยู่ไหม ทีมที่ปรึกษายินดีตอบทุกคำถามก่อนคุณตัดสินใจ ไม่มีการขายดันหรือกดดันใด ๆ ทั้งสิ้น</p>
-            <a class="btn btn--primary" href="#booking">คุยกับที่ปรึกษา <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
+            <p class="section-intro">ยังสงสัยเรื่องอื่นอยู่ไหม ลองเปิดดูคำถามด้านล่าง หรือทดลองกรอกฟอร์มนัดชมตัวอย่าง ซึ่งเป็นเดโมในหน้านี้และไม่มีทีมติดต่อกลับจริง</p>
+            <a class="btn btn--primary" href="#booking">ไปที่ฟอร์มนัดชมตัวอย่าง <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
           </div>
           <div class="faq-list reveal">
             <details class="faq-item" open>
@@ -662,7 +668,7 @@
             </details>
             <details class="faq-item">
               <summary>การสั่งจองผ่านหน้านี้จริงจังแค่ไหน<span class="faq-item__icon" aria-hidden="true"><svg class="icon"><use href="#icon-chevron"></use></svg></span></summary>
-              <div class="faq-answer"><p>หน้านี้เป็นหน้าเว็บตัวอย่างสำหรับสาธิตการออกแบบ ตะกร้า คำสั่งจอง และการนัดชมจะถูกบันทึกไว้ในเบราว์เซอร์ของคุณเท่านั้น ยังไม่มีการส่งข้อมูลออกไปหรือเรียกเก็บเงินจริง</p></div>
+              <div class="faq-answer"><p>หน้านี้เป็นหน้าเว็บตัวอย่างสำหรับสาธิตการออกแบบ ระบบเก็บไว้เพียงรายการตะกร้าในเบราว์เซอร์ของคุณเท่านั้น ส่วนฟอร์มนัดชมและฟอร์มคำสั่งจองเป็นเพียงตัวอย่างในหน้านี้ ไม่มีการส่งหรือบันทึกคำขอ ไม่มีทีมติดต่อกลับ และไม่มีการเรียกเก็บเงินจริง เลขอ้างอิงที่แสดงเป็นตัวอย่างสำหรับเดโมเท่านั้น</p></div>
             </details>
           </div>
         </div>
@@ -675,7 +681,7 @@
         <div class="booking-grid">
           <div class="booking-copy reveal">
             <h2 class="display" id="booking-title">ลองบิน<br>ก่อนตัดสินใจ</h2>
-            <p class="booking-lead">นัดชมส่วนตัว 45 นาที ทดลองบินกับรุ่นที่คุณสนใจแบบไม่มีข้อผูกมัด เราจะติดต่อกลับเพื่อยืนยันวันและเวลาอีกครั้ง</p>
+            <p class="booking-lead">นัดชมส่วนตัว 45 นาที ทดลองบินกับรุ่นที่คุณสนใจแบบไม่มีข้อผูกมัด (ฟอร์มด้านล่างเป็นตัวอย่างสำหรับเดโม ไม่ส่งคำขอและไม่มีทีมติดต่อกลับจริง)</p>
             <ul class="booking-points">
               <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>ทดลองบินได้ทั้งสามรุ่น</li>
               <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>มีที่ปรึกษาดูแลตลอดการนัด</li>
@@ -728,7 +734,7 @@
               <fieldset class="field field--times" aria-describedby="booking-time-error">
                 <legend id="booking-time-label">ช่วงเวลาที่สะดวก</legend>
                 <div class="time-options">
-                  <label class="time-option"><input type="radio" name="time" value="09:00–12:00"><span>เช้า <small>09:00–12:00</small></span></label>
+                  <label class="time-option"><input type="radio" name="time" value="10:00–12:00"><span>เช้า <small>10:00–12:00</small></span></label>
                   <label class="time-option"><input type="radio" name="time" value="13:00–16:00"><span>บ่าย <small>13:00–16:00</small></span></label>
                   <label class="time-option"><input type="radio" name="time" value="16:00–18:30"><span>เย็น <small>16:00–18:30</small></span></label>
                 </div>
@@ -744,16 +750,16 @@
                   <svg class="icon" aria-hidden="true"><use href="#icon-chevron"></use></svg>
                 </div>
               </div>
-              <button class="btn btn--primary btn--block btn--lg" type="submit">ส่งคำขอนัดชม <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
-              <p class="form-note">ฟอร์มนี้เป็นเดโม ข้อมูลจะไม่ถูกส่งออกจากเบราว์เซอร์ของคุณ</p>
+              <button class="btn btn--primary btn--block btn--lg" type="submit">ดูตัวอย่างสรุปการนัดชม <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+              <p class="form-note">ฟอร์มนี้เป็นตัวอย่างสำหรับเดโม ไม่มีการส่งหรือบันทึกคำขอ ไม่มีทีมติดต่อกลับจริง และข้อมูลจะหายไปเมื่อปิดหรือรีเฟรชหน้านี้</p>
             </form>
 
             <div class="form-success" id="booking-success" hidden tabindex="-1">
               <span class="success-mark" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
-              <h3 id="booking-success-title">บันทึกคำขอนัดชมตัวอย่างแล้ว</h3>
-              <p>ขอบคุณครับ <strong id="booking-success-name"></strong> นี่คือข้อมูลการนัดหมายของคุณ</p>
+              <h3 id="booking-success-title">ตัวอย่างสรุปคำขอนัดชม (เดโม)</h3>
+              <p>ขอบคุณครับ <strong id="booking-success-name"></strong> นี่คือตัวอย่างสรุปการนัดชมสำหรับเดโม ระบบไม่ได้ส่งหรือบันทึกคำขอนี้</p>
               <dl class="success-recap" id="booking-recap"></dl>
-              <p class="form-note">เลขอ้างอิง <strong id="booking-ref"></strong> · เดโมนี้ไม่ได้ส่งข้อมูลถึงทีมงานจริง</p>
+              <p class="form-note">เลขอ้างอิง <strong id="booking-ref"></strong> (ตัวอย่างสำหรับเดโมเท่านั้น) · ไม่มีการส่งข้อมูลหรือติดต่อกลับจริง</p>
               <button class="btn btn--primary" type="button" id="booking-again">นัดหมายอีกครั้ง</button>
             </div>
           </div>
@@ -802,7 +808,7 @@
 
     <div class="container footer-bottom">
       <p>© 2569 เวหาเฮาส์ — แบรนด์สมมติสำหรับหน้าเว็บตัวอย่าง ราคา สเปก และเงื่อนไขบริการทั้งหมดเป็นข้อมูลประกอบการออกแบบ ไม่ใช่ข้อเสนอขายจริง</p>
-      <p>ภาพประกอบจาก Pexels · ฟอนต์ Trirong และ Anuphan (OFL) · ฟอร์มและตะกร้าทำงานในเบราว์เซอร์ของคุณเท่านั้น</p>
+      <p>ภาพประกอบจาก Pexels · ฟอนต์ Trirong และ Anuphan (OFL) · ตะกร้าเก็บไว้ในเบราว์เซอร์ของคุณ ส่วนฟอร์มทั้งหมดเป็นตัวอย่างสำหรับเดโม ไม่มีการส่งหรือบันทึกข้อมูล</p>
     </div>
   </footer>
 
@@ -849,9 +855,10 @@
           <div><dt>จัดส่งและสอนบินถึงบ้าน</dt><dd>ฟรี</dd></div>
           <div class="cart-totals__total"><dt>ยอดรวม</dt><dd id="cart-total">฿0</dd></div>
         </dl>
-        <p class="drawer__note">ยังไม่มีการตัดเงินในขั้นตอนนี้ ทีมที่ปรึกษาจะติดต่อเพื่อยืนยันรายการและช่องทางชำระเงิน</p>
-        <button class="btn btn--primary btn--block btn--lg" id="checkout-btn" type="button">ดำเนินการสั่งจอง <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+        <p class="drawer__note">เดโม: ยังไม่มีการตัดเงินหรือเรียกเก็บเงินจริง ระบบเก็บเฉพาะรายการตะกร้าไว้ในเบราว์เซอร์ของคุณ ไม่มีทีมติดต่อกลับเพื่อยืนยันรายการ</p>
+        <button class="btn btn--primary btn--block btn--lg" id="checkout-btn" type="button">ดำเนินการสั่งจอง (เดโม) <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
       </footer>
+      <p class="sr-only" id="cart-live" role="status" aria-live="polite" aria-atomic="true"></p>
     </aside>
   </div>
 
@@ -864,14 +871,14 @@
     </div>
   </div>
 
-  <!-- ยืนยันคำสั่งจอง (เดโม) -->
+  <!-- ตัวอย่างคำสั่งจอง (เดโม) -->
   <div class="overlay modal" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title" hidden>
     <div class="overlay__scrim" data-close-overlay></div>
     <div class="modal__panel modal__panel--checkout" role="document">
-      <button class="modal__close icon-btn" type="button" data-close-overlay aria-label="ปิดหน้าต่างยืนยันคำสั่งจอง"><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button>
+      <button class="modal__close icon-btn" type="button" data-close-overlay aria-label="ปิดหน้าต่างตัวอย่างคำสั่งจอง"><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button>
       <div id="checkout-content">
-        <h2 class="modal__title" id="checkout-title">ยืนยันคำสั่งจอง</h2>
-        <p class="modal__subtitle">ตรวจสอบรายการ แล้วกรอกข้อมูลสำหรับจัดส่งและนัดสอนบิน</p>
+        <h2 class="modal__title" id="checkout-title">ตัวอย่างคำสั่งจอง</h2>
+        <p class="modal__subtitle">ตรวจสอบรายการตัวอย่าง แล้วกรอกข้อมูลเพื่อดูตัวอย่างสรุปคำสั่งจอง ฟอร์มนี้ไม่ส่งและไม่บันทึกข้อมูล</p>
         <div class="checkout-summary" id="checkout-summary"></div>
         <form id="checkout-form" class="form" novalidate>
           <div class="form-row">
@@ -896,17 +903,17 @@
             <textarea id="co-address" name="address" rows="3" autocomplete="street-address" placeholder="บ้านเลขที่ ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์" aria-describedby="co-address-error"></textarea>
             <p class="field-error" id="co-address-error"></p>
           </div>
-          <button class="btn btn--primary btn--block btn--lg" type="submit">ยืนยันคำสั่งจอง (เดโม) <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
-          <p class="form-note">เดโม: ไม่มีการตัดเงินหรือจัดส่งจริง ข้อมูลอยู่ในเบราว์เซอร์ของคุณเท่านั้น</p>
+          <button class="btn btn--primary btn--block btn--lg" type="submit">ดูตัวอย่างสรุปคำสั่งจอง <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+          <p class="form-note">เดโม: ไม่มีการส่งหรือบันทึกคำสั่งจอง ไม่มีการตัดเงินหรือจัดส่งจริง ข้อมูลที่กรอกจะหายไปเมื่อปิดหน้าต่างหรือรีเฟรชหน้านี้</p>
         </form>
       </div>
 
       <div class="form-success" id="checkout-success" hidden tabindex="-1">
         <span class="success-mark" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
-        <h3 id="checkout-success-title">บันทึกคำสั่งจองตัวอย่างแล้ว</h3>
-        <p>เลขอ้างอิง <strong id="order-ref"></strong> นี่คือสรุปรายการของคุณ</p>
+        <h3 id="checkout-success-title">ตัวอย่างสรุปคำสั่งจอง (เดโม)</h3>
+        <p>เลขอ้างอิง <strong id="order-ref"></strong> (ตัวอย่างสำหรับเดโมเท่านั้น) นี่คือตัวอย่างสรุปรายการของคุณ</p>
         <dl class="success-recap" id="order-recap"></dl>
-        <p class="form-note">เดโม: ไม่มีการตัดเงินหรือจัดส่งจริง และไม่มีข้อมูลถูกส่งออกจากเบราว์เซอร์นี้</p>
+        <p class="form-note">เดโม: คำสั่งจองนี้ไม่ถูกส่งหรือบันทึก ไม่มีการตัดเงินหรือจัดส่งจริง ไม่มีทีมติดต่อกลับ และข้อมูลที่กรอกจะหายไปเมื่อปิดหน้าต่างนี้</p>
         <button class="btn btn--primary" type="button" id="order-done">เรียบร้อย ปิดหน้าต่าง</button>
       </div>
     </div>

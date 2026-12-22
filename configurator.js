@@ -491,7 +491,7 @@
     requestRender();
   }
 
-  /* เมื่อผู้ใช้แตะช่องเลือกสี ให้สลับมาใช้สีสั่งทำ حتیถ้ายังไม่เปลี่ยนเฉดสี */
+  /* เมื่อผู้ใช้แตะช่องเลือกสี ให้สลับมาใช้สีสั่งทำแม้ยังไม่เปลี่ยนเฉดสี */
   function handleCustomColorClick() {
     applyCustomColor(els.colorInput.value, true);
   }
@@ -911,7 +911,7 @@
     announceStage(copy.title + ' ' + copy.text);
   }
 
-  /* เริ่มโหลด Three.js แบบ dynamic import ครั้งเดียวเมื่อ نزدถึงส่วน 3D หรือเมื่อไม่มี IntersectionObserver */
+  /* เริ่มโหลด Three.js แบบ dynamic import ครั้งเดียวเมื่อใกล้ถึงส่วน 3D หรือเมื่อไม่มี IntersectionObserver */
   function startLoadThree() {
     if (threeStarted || isFallback) { return; }
     threeStarted = true;
@@ -1623,6 +1623,7 @@
     els.hotspotInfoTitle.textContent = data.title;
     els.hotspotInfoText.textContent = data.text;
     els.hotspotInfo.classList.add('is-visible');
+    requestRender();
   }
 
   /* ซ่อนการ์ด hotspot เมื่อไม่มีทั้งจุดที่ปักหมุดและจุดที่กำลัง hover อยู่ */
@@ -1631,6 +1632,7 @@
     hoveredHotspot = null;
     shownHotspot = null;
     if (els.hotspotInfo) { els.hotspotInfo.classList.remove('is-visible'); }
+    requestRender();
   }
 
   /* เคลียร์ hotspot ที่ปักหมุดทั้งหมด ใช้เมื่อเปลี่ยนมุมมองผ่าน carousel/ปุ่มรีเซ็ตหรือเปลี่ยนรุ่น */
@@ -1642,12 +1644,14 @@
       $$('.hotspot', els.hotspots).forEach(function (button) { button.setAttribute('aria-expanded', 'false'); });
     }
     if (els.hotspotInfo) { els.hotspotInfo.classList.remove('is-visible'); }
+    requestRender();
   }
 
   /* ซิงก์การแสดงป้าย hotspot และปุ่มสลับบนมือถือ: desktop แสดงเป็นค่าเริ่มต้น มือถือซ่อนไว้ก่อนจนกว่าจะกดแสดง */
   function syncHotspotVisibility() {
     var canShow = isReady && !isFallback && hotspotsVisible;
     if (els.hotspots) { els.hotspots.hidden = !canShow; }
+    if (els.stage) { els.stage.classList.toggle('is-hotspots-on', canShow); }
     if (els.hotspotToggle) {
       els.hotspotToggle.setAttribute('aria-pressed', hotspotsVisible ? 'true' : 'false');
       els.hotspotToggle.setAttribute('aria-label', hotspotsVisible ? 'ซ่อนป้ายจุดสำคัญบนโดรน' : 'แสดงป้ายจุดสำคัญบนโดรน');
@@ -1655,6 +1659,7 @@
       if (label) { label.textContent = hotspotsVisible ? 'ซ่อนจุดสำคัญ' : 'แสดงจุดสำคัญ'; }
     }
     if (!canShow && els.hotspotInfo) { els.hotspotInfo.classList.remove('is-visible'); }
+    requestRender();
   }
 
   /* สลับแสดง/ซ่อนป้าย hotspot บนมือถือ (ใช้ได้กับทุกขนาดหน้าจอ) แล้วขอเรนเดอร์เพื่อวางตำแหน่งป้ายใหม่ */
@@ -1726,6 +1731,141 @@
     focusHotspot(key);
   }
 
+  /* กำหนดตำแหน่งป้าย hotspot หนึ่งจุด แล้วอัปเดตเส้น SVG จากจุดยึด 3D ไปยังกึ่งกลางป้าย */
+  function drawHotspot(key, button, labelX, labelY, ax, ay) {
+    button.hidden = false;
+    button.style.left = labelX.toFixed(1) + 'px';
+    button.style.top = labelY.toFixed(1) + 'px';
+    var line = els.hotspotLines ? els.hotspotLines.querySelector('[data-line="' + key + '"]') : null;
+    var circle = els.hotspotLines ? els.hotspotLines.querySelector('[data-anchor="' + key + '"]') : null;
+    if (line) {
+      line.setAttribute('x1', ax.toFixed(1));
+      line.setAttribute('y1', ay.toFixed(1));
+      line.setAttribute('x2', labelX.toFixed(1));
+      line.setAttribute('y2', labelY.toFixed(1));
+      line.style.opacity = '1';
+    }
+    if (circle) {
+      circle.setAttribute('cx', ax.toFixed(1));
+      circle.setAttribute('cy', ay.toFixed(1));
+      circle.style.opacity = '1';
+    }
+  }
+
+  /* ซ่อนทั้งป้ายและเส้นชี้ของ hotspot จุดที่ไม่ได้แสดงผล (ใช้บนเดสก์ท็อปเมื่อจุดยึดหลุดเฟรม) */
+  function hideHotspotDrawing(key, button) {
+    if (button) { button.hidden = true; }
+    var line = els.hotspotLines ? els.hotspotLines.querySelector('[data-line="' + key + '"]') : null;
+    var circle = els.hotspotLines ? els.hotspotLines.querySelector('[data-anchor="' + key + '"]') : null;
+    if (line) { line.style.opacity = '0'; }
+    if (circle) { circle.style.opacity = '0'; }
+  }
+
+  /* วางป้าย hotspot บนมือถือเป็นผัง 2×2 ในโซนปลอดภัย เหนือการ์ดคำอธิบาย ไม่ทับแถบหัวเวที (ซึ่งซ่อนขณะแสดง hotspot) และไม่ทับกันเอง */
+  function placeCompactHotspots(items, width, height, infoVisible) {
+    if (!items.length) { return; }
+    var edge = 8;
+    var gapY = 8;
+    var top = edge;
+    var bottom = height - edge;
+    if (infoVisible && els.hotspotInfo) {
+      var viewRect = els.viewport.getBoundingClientRect();
+      var infoRect = els.hotspotInfo.getBoundingClientRect();
+      var infoTop = infoRect.top - viewRect.top;
+      if (infoTop > top + 24) { bottom = Math.min(bottom, infoTop - 6); }
+    }
+    /* วัดขนาดป้ายจริงหลัง unhide เพื่อจัดคอลัมน์ซ้าย/ขวาและแถวบน/ล่างให้พอดีจอ 390 และ 320 */
+    items.forEach(function (item) {
+      item.button.hidden = false;
+      item.w = item.button.offsetWidth || 90;
+      item.h = item.button.offsetHeight || 36;
+    });
+    /* เรียงป้ายตามตำแหน่งจริงบนจอ: สองอันบนสุดอยู่แถวบน สองอันล่างสุดอยู่แถวล่าง แล้วซ้าย/ขวาตามแนวนอน */
+    var sorted = items.slice().sort(function (a, b) { return a.rawY - b.rawY || a.rawX - b.rawX; });
+    var topRow = sorted.slice(0, 2).sort(function (a, b) { return a.rawX - b.rawX; });
+    var bottomRow = sorted.slice(2, 4).sort(function (a, b) { return a.rawX - b.rawX; });
+    var colGap = 8;
+    var leftHalf = Math.max(topRow[0] ? topRow[0].w / 2 : 40, bottomRow[0] ? bottomRow[0].w / 2 : 40);
+    var rightHalf = Math.max(topRow[1] ? topRow[1].w / 2 : 40, bottomRow[1] ? bottomRow[1].w / 2 : 40);
+    var leftX = edge + leftHalf;
+    var rightX = width - edge - rightHalf;
+    if (rightX - rightHalf < leftX + leftHalf + colGap) {
+      rightX = Math.max(leftX + leftHalf + colGap + rightHalf, width - edge - rightHalf);
+    }
+    var topHalf = Math.max(topRow[0] ? topRow[0].h / 2 : 18, topRow[1] ? topRow[1].h / 2 : 18);
+    var bottomHalf = Math.max(bottomRow[0] ? bottomRow[0].h / 2 : 18, bottomRow[1] ? bottomRow[1].h / 2 : 18);
+    var topY = top + topHalf;
+    var bottomY = bottom - bottomHalf;
+    if (bottomY - bottomHalf < topY + topHalf + gapY) {
+      bottomY = topY + topHalf + gapY + bottomHalf;
+    }
+    var slots = [
+      { item: topRow[0], x: leftX, y: topY },
+      { item: topRow[1], x: rightX, y: topY },
+      { item: bottomRow[0], x: leftX, y: bottomY },
+      { item: bottomRow[1], x: rightX, y: bottomY }
+    ];
+    slots.forEach(function (slot) {
+      var item = slot.item;
+      if (!item) { return; }
+      /* ถ้าจุดยึดอยู่ริมหรือหลุดเฟรม ให้ลากเส้นจากขอบเวทีที่ใกล้ที่สุดเพื่อให้ป้ายทั้งสี่กดใช้ได้เสมอ */
+      var ax = Math.max(6, Math.min(width - 6, item.rawX));
+      var ay = Math.max(6, Math.min(height - 6, item.rawY));
+      drawHotspot(item.key, item.button, slot.x, slot.y, ax, ay);
+    });
+  }
+
+  /* วางป้าย hotspot บนเดสก์ท็อปตามระยะเยื้องรอบโดรน โดยกันไม่ให้ทับแถบหัวเวทีและการ์ดคำอธิบาย */
+  function placeDesktopHotspots(items, width, height, infoVisible) {
+    var topEdge = 12;
+    var topbar = $('.stage__topbar', els.viewport);
+    if (topbar) {
+      var barRect = topbar.getBoundingClientRect();
+      var viewRect = els.viewport.getBoundingClientRect();
+      topEdge = Math.max(12, barRect.bottom - viewRect.top + 8);
+    }
+    var obstacle = null;
+    if (infoVisible && els.hotspotInfo) {
+      var vr = els.viewport.getBoundingClientRect();
+      var ir = els.hotspotInfo.getBoundingClientRect();
+      obstacle = { left: ir.left - vr.left, top: ir.top - vr.top, right: ir.right - vr.left, bottom: ir.bottom - vr.top };
+    }
+    items.forEach(function (item) {
+      if (!item.onScreen) { hideHotspotDrawing(item.key, item.button); return; }
+      item.button.hidden = false;
+      var w = item.button.offsetWidth || 124;
+      var h = item.button.offsetHeight || 38;
+      var halfW = w / 2;
+      var halfH = h / 2;
+      var offset = HOTSPOT_OFFSETS[item.key];
+      var minX = halfW + 10;
+      var maxX = width - halfW - 10;
+      var minY = topEdge + halfH;
+      var maxY = height - halfH - 10;
+      var labelX = Math.max(minX, Math.min(maxX, item.rawX + offset.x * width));
+      var labelY = Math.max(minY, Math.min(maxY, item.rawY + offset.y * height));
+      /* ถ้าป้ายไปทับการ์ดคำอธิบาย ให้ขยับขึ้นเหนือการ์ดก่อน ถ้าที่ไม่พอจึงขยับไปด้านขวาของการ์ด */
+      if (obstacle) {
+        var gap = 8;
+        var overlaps = labelX + halfW + gap > obstacle.left && labelX - halfW - gap < obstacle.right && labelY + halfH + gap > obstacle.top && labelY - halfH - gap < obstacle.bottom;
+        if (overlaps) {
+          var upY = obstacle.top - gap - halfH;
+          if (upY >= minY) { labelY = upY; }
+          else {
+            var rightX = obstacle.right + gap + halfW;
+            labelX = rightX <= maxX ? rightX : Math.max(minX, Math.min(maxX, rightX));
+            if (labelY + halfH + gap > obstacle.top && labelY - halfH - gap < obstacle.bottom) {
+              labelY = Math.max(minY, Math.min(maxY, obstacle.top - gap - halfH));
+            }
+          }
+        }
+      }
+      var ax = Math.max(4, Math.min(width - 4, item.rawX));
+      var ay = Math.max(4, Math.min(height - 4, item.rawY));
+      drawHotspot(item.key, item.button, labelX, labelY, ax, ay);
+    });
+  }
+
   /* ฉายจุดยึด hotspot ทั้งสี่ผ่านกล้อง วางป้ายเส้นบางรอบโดรน และลากเส้น SVG จากจุดยึดไปยังป้ายแต่ละป้าย */
   function updateHotspotPositions() {
     if (!camera || !isReady || isFallback) { return; }
@@ -1734,42 +1874,27 @@
     if (els.hotspotLines) {
       els.hotspotLines.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
     }
+    var infoVisible = Boolean(els.hotspotInfo && els.hotspotInfo.classList.contains('is-visible'));
+    var items = [];
     HOTSPOT_KEYS.forEach(function (key) {
       var button = $('.hotspot[data-hotspot="' + key + '"]', els.hotspots);
       if (!button) { return; }
       var point = getHotspotAnchor(MODELS[activeModel], key);
       if (!point) { return; }
       var projected = new THREE.Vector3(point[0], point[1], point[2]).project(camera);
-      var visible = projected.z > -1 && projected.z < 1 && projected.x > -1.08 && projected.x < 1.08 && projected.y > -1.1 && projected.y < 1.1;
-      button.hidden = !visible;
-      var line = els.hotspotLines ? els.hotspotLines.querySelector('[data-line="' + key + '"]') : null;
-      var circle = els.hotspotLines ? els.hotspotLines.querySelector('[data-anchor="' + key + '"]') : null;
-      if (!visible) {
-        if (line) { line.style.opacity = '0'; }
-        if (circle) { circle.style.opacity = '0'; }
-        return;
-      }
-      var ax = (projected.x * 0.5 + 0.5) * width;
-      var ay = (-projected.y * 0.5 + 0.5) * height;
-      var offset = HOTSPOT_OFFSETS[key];
-      var half = Math.max(54, Math.min(78, width * 0.13));
-      var labelX = Math.max(half, Math.min(width - half, ax + offset.x * width));
-      var labelY = Math.max(34, Math.min(height - 38, ay + offset.y * height));
-      button.style.left = labelX.toFixed(1) + 'px';
-      button.style.top = labelY.toFixed(1) + 'px';
-      if (line) {
-        line.setAttribute('x1', ax.toFixed(1));
-        line.setAttribute('y1', ay.toFixed(1));
-        line.setAttribute('x2', labelX.toFixed(1));
-        line.setAttribute('y2', labelY.toFixed(1));
-        line.style.opacity = '1';
-      }
-      if (circle) {
-        circle.setAttribute('cx', ax.toFixed(1));
-        circle.setAttribute('cy', ay.toFixed(1));
-        circle.style.opacity = '1';
-      }
+      items.push({
+        key: key,
+        button: button,
+        rawX: (projected.x * 0.5 + 0.5) * width,
+        rawY: (-projected.y * 0.5 + 0.5) * height,
+        onScreen: projected.z > -1 && projected.z < 1 && projected.x > -1.08 && projected.x < 1.08 && projected.y > -1.1 && projected.y < 1.1
+      });
     });
+    if (isCompact) {
+      placeCompactHotspots(items, width, height, infoVisible);
+    } else {
+      placeDesktopHotspots(items, width, height, infoVisible);
+    }
   }
 
   /* ============================================================

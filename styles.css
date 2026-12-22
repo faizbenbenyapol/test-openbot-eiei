@@ -36,7 +36,7 @@
 
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 10px);scrollbar-color:var(--ink) var(--paper);scrollbar-gutter:stable}
+html{scroll-behavior:smooth;scroll-padding-top:var(--header-h);scrollbar-color:var(--ink) var(--paper);scrollbar-gutter:stable}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.7 var(--font-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
 body.no-scroll{overflow:hidden}
 img{display:block;max-width:100%}
@@ -46,7 +46,8 @@ button{cursor:pointer}
 h1,h2,h3,p,dl,dd,dt,figure{margin:0}
 ::selection{background:var(--accent);color:var(--ink)}
 :focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px;border-radius:4px}
-.tech :focus-visible,.site-footer :focus-visible,.site-header :focus-visible{outline-color:var(--accent-glow)}
+.tech :focus-visible,.site-footer :focus-visible,.ticker :focus-visible{outline-color:var(--accent-glow)}
+main section:focus{outline:none}
 ::-webkit-scrollbar{width:12px;height:12px}
 ::-webkit-scrollbar-track{background:var(--paper)}
 ::-webkit-scrollbar-thumb{background:var(--ink);border:3px solid var(--paper);border-radius:999px}
@@ -142,8 +143,16 @@ h1,h2,h3,p,dl,dd,dt,figure{margin:0}
 
 /* ===== แถบวิ่ง ===== */
 .ticker{position:relative;z-index:3;overflow:hidden;padding:19px 0;background:var(--ink);color:var(--cream)}
+.ticker::after{content:"";position:absolute;z-index:1;top:0;right:0;bottom:0;width:112px;background:linear-gradient(90deg,rgba(20,17,14,0),rgba(20,17,14,.96) 48%);pointer-events:none}
 .ticker__track{display:flex;width:max-content;animation:ticker 40s linear infinite}
-.ticker:hover .ticker__track{animation-play-state:paused}
+.ticker:hover .ticker__track,.ticker:focus-within .ticker__track,.ticker.is-paused .ticker__track{animation-play-state:paused}
+.ticker__toggle{position:absolute;z-index:2;top:50%;right:clamp(12px,2vw,26px);transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 15px 8px 12px;border:1px solid rgba(246,241,231,.34);border-radius:999px;background:rgba(20,17,14,.94);color:var(--cream);font:500 .82rem/1.2 var(--font-body);white-space:nowrap;cursor:pointer;transition:background-color .25s ease,border-color .25s ease,color .25s ease}
+.ticker__toggle:hover{border-color:var(--accent-glow);background:#241c15;color:#fff}
+.ticker__toggle .icon{width:15px;height:15px;stroke-width:2}
+.ticker__toggle .ticker__icon--play{display:none}
+.ticker.is-paused .ticker__toggle .ticker__icon--pause{display:none}
+.ticker.is-paused .ticker__toggle .ticker__icon--play{display:inline-block}
+.ticker.is-paused .ticker__toggle{border-color:var(--accent-glow);color:var(--accent-glow)}
 .ticker__list{display:flex;flex:none;align-items:center;margin:0;padding:0;list-style:none}
 .ticker__list li{display:flex;align-items:center;gap:34px;padding-right:34px;font:400 clamp(1.15rem,1.6vw,1.45rem)/1.3 var(--font-display);white-space:nowrap}
 .ticker__list li::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent-glow);flex:none}
@@ -263,8 +272,8 @@ h1,h2,h3,p,dl,dd,dt,figure{margin:0}
 .booking-points .icon{width:24px;height:24px;padding:4px;border-radius:50%;background:var(--ink);color:#FFD9C4;stroke-width:2.2}
 .booking-meta{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:clamp(30px,5vw,54px);padding-top:24px;border-top:1px solid rgba(21,18,14,.28)}
 .booking-meta p{font-size:.95rem;color:#1F150E}
-.booking-meta span{display:block;margin-bottom:2px;font-size:.76rem;font-weight:600;letter-spacing:.08em;color:#3B1B0C}
-.booking-meta small{font-size:.78rem;color:#3B1B0C}
+.booking-meta span{display:block;margin-bottom:2px;font-size:.76rem;font-weight:600;letter-spacing:.08em;color:var(--ink)}
+.booking-meta small{font-size:.78rem;color:var(--ink)}
 .booking-card{position:relative;padding:clamp(24px,3.6vw,48px);border-radius:8px;background:var(--paper);color:var(--ink);box-shadow:0 40px 70px -32px rgba(54,17,4,.55),0 16px 28px -16px rgba(54,17,4,.32)}
 .booking .btn--primary:hover{background:#2B2118;color:var(--cream)}
 
@@ -524,6 +533,9 @@ html.reveal-ready .tab-panel.is-active .tab-content > :nth-child(3){animation-de
   .time-option span{padding:10px 9px;font-size:.86rem}
   .time-option small{font-size:.74rem}
   .booking-card{border-radius:6px}
+  .ticker{padding:15px 0}
+  .ticker::after{width:96px}
+  .ticker__toggle{right:10px;min-height:44px;padding:8px 14px 8px 11px;font-size:.8rem}
   .tab-media{aspect-ratio:4/3}
   .stats{gap:0;grid-template-columns:repeat(3,minmax(0,1fr))}
   .stats dd{font-size:1.2rem}
@@ -544,6 +556,7 @@ html.reveal-ready .tab-panel.is-active .tab-content > :nth-child(3){animation-de
   .ticker__track{animation:none;width:auto}
   .ticker__list[aria-hidden="true"]{display:none}
   .ticker{overflow-x:auto}
+  .ticker::after,.ticker__toggle{display:none}
 }
 
 /* ===== T8: Atelier 3D โชว์รูมจัดสเปกสตูดิโอสว่างแบบ gallery ===== */
@@ -595,6 +608,7 @@ html.reveal-ready .tab-panel.is-active .tab-content > :nth-child(3){animation-de
 .stage.is-fallback .stage__badge span{color:var(--accent-glow)}
 .stage.is-fallback .stage__model strong{color:var(--cream)}
 .stage.is-fallback .stage__model small{color:var(--cream-muted)}
+.stage.is-fallback :focus-visible{outline-color:var(--accent-glow)}
 
 /* ป้ายบนเวที */
 .stage__topbar{position:absolute;z-index:4;top:14px;left:16px;right:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none;color:var(--ink)}
@@ -610,6 +624,7 @@ html.reveal-ready .tab-panel.is-active .tab-content > :nth-child(3){animation-de
 .hotspot-lines line{stroke:rgba(21,18,14,.42);stroke-width:1;transition:opacity .25s ease}
 .hotspot-lines circle{fill:var(--ink);stroke:rgba(250,247,241,.95);stroke-width:1.5;transition:opacity .25s ease}
 .hotspot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;margin:0;padding:0;border:0;border-radius:999px;background:transparent;color:var(--ink);font:500 .8rem/1.2 var(--font-body);cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.hotspot::after{content:"";position:absolute;inset:-6px;border-radius:999px}
 .hotspot[hidden]{display:none!important}
 .hotspot__label{display:inline-flex;align-items:center;gap:8px;padding:7px 9px 7px 12px;border:1px solid rgba(21,18,14,.14);border-radius:999px;background:rgba(250,247,241,.84);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 18px -12px rgba(21,18,14,.5),inset 0 1px 0 rgba(255,255,255,.6);white-space:nowrap;transition:background-color .3s ease,border-color .3s ease,color .3s ease,box-shadow .3s ease}
 .hotspot__plus{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;background:rgba(21,18,14,.06);font-size:.86rem;font-weight:500;line-height:1;color:var(--ink-soft);transition:background-color .3s ease,color .3s ease,transform .3s var(--ease)}
@@ -822,7 +837,8 @@ body.config-theater{overflow:hidden}
   .hero-atelier__copy small{font-size:.6rem}
   .showroom{gap:16px}
   .stage__viewport{aspect-ratio:4/3.2;border-radius:13px}
-  .stage__topbar{top:10px;left:11px;right:11px;gap:8px}
+  .stage__topbar{top:10px;left:11px;right:11px;gap:8px;transition:opacity .25s ease,visibility 0s linear}
+  .stage.is-hotspots-on .stage__topbar{opacity:0;visibility:hidden}
   .stage__badge{padding:5px 9px;font-size:.59rem;letter-spacing:.09em}
   .stage__model strong{font-size:.88rem}
   .stage__model small{font-size:.64rem}
